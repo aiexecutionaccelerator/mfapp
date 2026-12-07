@@ -186,7 +186,7 @@ await scenario("C04", "blank text or no confirmation blocks completion in the UI
   await page.waitForFunction(() => JSON.parse(localStorage.getItem("mission.drafts") ?? "[]").length === 1);
   assert((await page.getByText(/Draft saved\. It isn.t complete/).count()) === 0, "the draft note showed with an error");
   await page.goto(`${BASE}/progress`);
-  assert((await page.getByText("0/30", { exact: true }).count()) === 1, "progress moved");
+  await page.getByText("0 of 30 Missions", { exact: true }).waitFor(); // progress didn't move
   note("Server half: test:db C04 checks.");
 });
 
@@ -209,7 +209,7 @@ await scenario("C05", "Mission 10, a code Mission and a plan complete with their
   const kinds = (await stored()).map((r) => r.kind).sort();
   assert(JSON.stringify(kinds) === JSON.stringify(["code", "plan", "reflection"]), `kinds ${kinds}`);
   await page.goto(`${BASE}/progress`);
-  assert((await page.getByText("3/30", { exact: true }).count()) === 1, "x/30 should be 3");
+  await page.getByText("3 of 30 Missions", { exact: true }).waitFor(); // x/30 is 3
   await page.goto(`${BASE}/log`);
   await page.getByText("3 records · 0 actions").waitFor();
 });
@@ -303,7 +303,8 @@ await scenario("C11", "missed days keep progress; next is chosen by number; afte
   await page.goto(`${BASE}/log`);
   await page.getByText("31 records · 21 actions").waitFor();
   await page.goto(`${BASE}/progress`);
-  assert((await page.getByText("30/30", { exact: true }).count()) === 1, "x/30 changed");
+  // After the course, one Activate action (100 XP) takes level 30 to 31.
+  await page.getByText("Level 31", { exact: true }).waitFor();
 });
 
 await scenario("C12", "keyboard and screen reader: labelled fields, starters grouped, selection state, errors announced and focused", async (note) => {
@@ -491,12 +492,12 @@ await scenario("D09", "edit, remove, restore, reload: one record, original date,
   await button("REMOVE").click();
   await button("RESTORE").waitFor();
   await page.goto(`${BASE}/progress`);
-  assert((await page.getByText("0/30", { exact: true }).count()) === 1, "removed record still counts");
+  await page.getByText("0 of 30 Missions", { exact: true }).waitFor(); // a removed record doesn't count
   await page.goto(`${BASE}/log/${r.id}`);
   await button("RESTORE").click();
   await page.reload();
   await page.goto(`${BASE}/progress`);
-  assert((await page.getByText("1/30", { exact: true }).count()) === 1, "restore didn't count");
+  await page.getByText("1 of 30 Missions", { exact: true }).waitFor(); // restored, it counts again
   row = (await stored())[0];
   assert((await stored()).length === 1 && row.id === r.id && row.completed_at === r.completed_at, "not the same record");
 });
@@ -601,10 +602,12 @@ await scenario("G01", "level = Missions done: the full course is level 30; level
   assert(level === 30, `level ${level} after the course, expected 30`);
   await page.goto(`${BASE}/progress`);
   await page.getByText(`Level ${level}`, { exact: true }).first().waitFor();
-  await page.getByRole("button", { name: "The Thirty, earned" }).waitFor();
-  await page.getByRole("button", { name: "Eternal Flame, earned" }).waitFor();
-  assert((await page.getByRole("button", { name: "Hidden achievement, not earned yet" }).count()) === 0, "a hidden achievement shows before it's earned");
-  assert((await page.getByRole("button", { name: /, not earned yet$/ }).count()) <= 3, "more than three locked badges show");
+  // Every badge carries its line of what it's for; two states only.
+  await page.getByRole("listitem", { name: /^The Thirty\. Complete all 30 Missions\. Earned\.$/ }).waitFor();
+  await page.getByRole("listitem", { name: /^Eternal Flame\..*Earned\.$/ }).waitFor();
+  assert((await page.getByRole("listitem", { name: /Not earned yet\.$/ }).count()) <= 3, "more than three locked badges show");
+  for (const gone of ["REAL-WORLD ACTIONS", "Missions Completed"])
+    assert((await page.getByText(gone, { exact: false }).count()) === 0, `"${gone}" is still on Progress`);
 });
 
 await scenario("G02", "a save shows the new level and any achievement it unlocked", async () => {
@@ -616,6 +619,24 @@ await scenario("G02", "a save shows the new level and any achievement it unlocke
   await page.getByText("MISSION COMPLETE.").waitFor();
   await page.getByText("You reached level 1").waitFor();
   await page.getByText("First Light").waitFor();
+});
+
+await scenario("P01", "Progress: one figure that matches the Log's Missions; scent tiles add up to it; mixed action and non-action records", async () => {
+  // Missions 1–10: 2, 3, 4 are code and 10 a reflection; plus one Activate.
+  await reset([...range(1, 10).map((n) => record(n)), record(null)]);
+  await page.goto(`${BASE}/log`);
+  const logMissions = await page.getByRole("link").filter({ hasText: /MISSION \d+ ·/ }).count();
+  await page.goto(`${BASE}/progress`);
+  await page.getByText("10 of 30 Missions", { exact: true }).waitFor();
+  assert(logMissions === 10, `the Log shows ${logMissions} Missions`);
+  await page.waitForTimeout(1500); // the tiles count up
+  const tile = async (label) =>
+    Number(await page.locator("div.glass", { has: page.getByText(label, { exact: true }) }).first().locator("p").first().innerText());
+  const sum = (await tile("Honor")) + (await tile("Courage")) + (await tile("Commitment"));
+  assert(sum === 10, `scent tiles add up to ${sum}, not 10`);
+  for (const gone of ["REAL-WORLD ACTIONS", "Missions Completed", "Reflections, code and plans count"])
+    assert((await page.getByText(gone, { exact: false }).count()) === 0, `"${gone}" is still on Progress`);
+  assert((await page.getByText(/\b10\s*\/\s*30\b/).count()) === 0, "10/30 appears again on Progress");
 });
 
 await browser.close();

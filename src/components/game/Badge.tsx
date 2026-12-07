@@ -54,7 +54,10 @@ export default function Badge({
   className?: string;
 }) {
   const id = useId().replace(/:/g, "");
-  const s = RARITY_STYLE[rarity];
+  // Two looks only (7 Dec): every earned badge in the same gold frame,
+  // every locked one in grey. Rarity no longer changes the look.
+  const s = RARITY_STYLE.rare;
+  void rarity;
   const Icon = !earned && hidden ? Lock : GLYPHS[glyph];
   return (
     <span
@@ -74,10 +77,10 @@ export default function Badge({
             <stop offset="1" stopColor="#07090d" />
           </radialGradient>
         </defs>
-        <path d={SHAPES[rarity]} fill={`url(#core-${id})`} stroke={`url(#rim-${id})`} strokeWidth="3" strokeLinejoin="round" />
+        <path d={SHAPES.rare} fill={`url(#core-${id})`} stroke={`url(#rim-${id})`} strokeWidth="3" strokeLinejoin="round" />
         {/* An inner hairline, like a set stone's bezel. */}
         <path
-          d={SHAPES[rarity]}
+          d={SHAPES.rare}
           fill="none"
           stroke={s.rim}
           strokeOpacity="0.35"

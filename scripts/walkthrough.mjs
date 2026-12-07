@@ -349,8 +349,9 @@ await page.getByText("Doing what I say I will do").waitFor();
 await page.goto(`${BASE}/missions`);
 await page.getByText("5/30 COMPLETE").waitFor();
 
-// K — Progress: actions only (Missions 1, 5, 6 and the Activate action); x/30 counts
-// the code Mission too
+// K — Progress (7 Dec): one progress figure. Five Missions done (1, 2, 3, 5,
+// 6: two of them code) plus one Activate action. The scent tiles count
+// Missions, so they add up to the same 5; no ring, no second count.
 await page.goto(`${BASE}/progress`);
 await page.getByText("YOUR PROGRESS").waitFor();
 await page.waitForTimeout(1500); // the numbers count up
@@ -364,9 +365,12 @@ const tile = (label) =>
 const honor = Number(await tile("Honor"));
 const courage = Number(await tile("Courage"));
 const commitment = Number(await tile("Commitment"));
-if (honor + courage + commitment !== 4)
-  fail(`action tiles sum to ${honor + courage + commitment}, expected 4 (code isn't an action)`);
-if ((await tile("Missions Completed")) !== "5/30") fail("Missions Completed should read 5/30");
+if (honor + courage + commitment !== 5)
+  fail(`scent tiles sum to ${honor + courage + commitment}, expected 5, the Missions done`);
+await page.getByText("5 of 30 Missions", { exact: true }).waitFor();
+for (const gone of ["REAL-WORLD ACTIONS", "Missions Completed", "Reflections, code and plans count"])
+  if ((await page.getByText(gone, { exact: false }).count()) > 0) fail(`"${gone}" should be gone from Progress`);
+if ((await page.getByText(/\b5\s*\/\s*30\b/).count()) > 0) fail("5/30 is repeated on Progress");
 await shot("progress");
 
 // L — Settings and the guides

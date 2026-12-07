@@ -2,14 +2,11 @@
 
 import { Flame } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import Badge, { RARITY_STYLE } from "@/components/game/Badge";
-import Sheet from "@/components/ui/Sheet";
+import Badge from "@/components/game/Badge";
 import {
   ACHIEVEMENTS,
   LEVEL_CAP,
   COURSE_LEVEL,
-  RARITY_LABEL,
   type AchievementDef,
   type GameState,
 } from "@/lib/game";
@@ -90,7 +87,7 @@ export function LevelCard({ game }: { game: GameState }) {
             {game.level >= LEVEL_CAP
               ? "The top level."
               : game.xp === null
-                ? `${game.missionsDone} of ${COURSE_LEVEL} Missions. Each Mission you complete is one level.`
+                ? `${game.missionsDone} of ${COURSE_LEVEL} Missions`
                 : `${game.xp.into.toLocaleString()} / ${game.xp.need.toLocaleString()} XP to level ${game.level + 1}. Each Activate action is 100 XP.`}
           </p>
         </div>
@@ -120,55 +117,34 @@ export function LevelCard({ game }: { game: GameState }) {
  * 25 Nov). Hidden ones appear only once earned.
  */
 export function Achievements({ game }: { game: GameState }) {
-  const [open, setOpen] = useState<AchievementDef | null>(null);
-  const earned = open ? game.earnedById.get(open.id) : undefined;
-  const count = game.earned.length;
   const next = ACHIEVEMENTS.filter((a) => !a.hidden && !game.earnedById.has(a.id)).slice(0, 3);
   const ordered = [...game.earned.map((e) => e.def), ...next];
+  // Two states only, earned and locked, each with its line of what it's for
+  // (Antonio, 7 Dec: the badges needed explaining).
   return (
     <section id="achievements" className="mt-10 scroll-mt-24">
-      <div className="flex items-baseline justify-between">
-        <p className="eyebrow text-ink-2">Achievements</p>
-        <p className="text-[13px] text-ink-2">{count} earned</p>
-      </div>
-      <ul className="mt-3 grid grid-cols-3 gap-2">
+      <p className="eyebrow text-ink-2">Achievements</p>
+      <ul className="mt-3 space-y-2">
         {ordered.map((a) => {
-          const got = game.earnedById.has(a.id);
-          const secret = a.hidden && !got;
+          const got = game.earnedById.get(a.id);
           return (
-            <li key={a.id}>
-              <button
-                type="button"
-                onClick={() => setOpen(a)}
-                className="press flex w-full flex-col items-center gap-2 rounded-[14px] border border-[var(--line)] px-1 py-3 text-center"
-                aria-label={`${secret ? "Hidden achievement" : a.name}${got ? ", earned" : ", not earned yet"}`}
-              >
-                <Badge rarity={a.rarity} glyph={a.glyph} earned={got} hidden={a.hidden} size={52} />
-                <span className={`text-[12px] leading-tight ${got ? "text-ink-0" : "text-ink-2"}`}>
-                  {secret ? "???" : a.name}
-                </span>
-              </button>
+            <li
+              key={a.id}
+              className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] px-3 py-3"
+              aria-label={`${a.name}. ${a.how} ${got ? "Earned." : "Not earned yet."}`}
+            >
+              <Badge rarity={a.rarity} glyph={a.glyph} earned={Boolean(got)} size={44} />
+              <span className="min-w-0 flex-1">
+                <span className={`block text-[15px] leading-tight ${got ? "text-ink-0" : "text-ink-2"}`}>{a.name}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{a.how}</span>
+              </span>
+              <span className={`shrink-0 text-[12px] ${got ? "text-gold-300" : "text-ink-2"}`}>
+                {got ? formatDay(got.at.slice(0, 10)) : "Locked"}
+              </span>
             </li>
           );
         })}
       </ul>
-
-      <Sheet open={open !== null} title={open ? (open.hidden && !earned ? "Hidden achievement" : open.name) : ""} onClose={() => setOpen(null)}>
-        {open && (
-          <div className="flex flex-col items-center text-center">
-            <Badge rarity={open.rarity} glyph={open.glyph} earned={Boolean(earned)} hidden={open.hidden} size={96} />
-            <p className="eyebrow mt-4" style={{ color: RARITY_STYLE[open.rarity].text }}>
-              {RARITY_LABEL[open.rarity]}
-            </p>
-            <p className="mt-3 text-[17px] leading-snug text-ink-0">
-              {open.hidden && !earned ? "Keep going. You'll know it when you earn it." : open.how}
-            </p>
-            <p className="mt-2 text-[14px] text-ink-2">
-              {earned ? `Earned ${formatDay(earned.at.slice(0, 10))}` : "Not earned yet"}
-            </p>
-          </div>
-        )}
-      </Sheet>
     </section>
   );
 }
@@ -196,7 +172,7 @@ export function GainSummary({
         >
           <Badge rarity={a.rarity} glyph={a.glyph} earned size={40} />
           <span>
-            <span className="eyebrow block" style={{ color: RARITY_STYLE[a.rarity].text }}>
+            <span className="eyebrow block text-gold-300">
               Achievement unlocked
             </span>
             <span className="block text-[15px] text-ink-0">{a.name}</span>
