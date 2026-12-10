@@ -307,7 +307,7 @@ for (const path of ["/missions", "/log", "/progress", "/settings"]) {
     fail(`no buy row on ${path}`);
   // It goes straight to the live purchase page, not an in-app screen
   const buy = page.getByRole("link").filter({ hasText: "Click here to claim your set" });
-  if ((await buy.getAttribute("href")) !== "https://www.missionfragrances.com/products/mf-special")
+  if ((await buy.getAttribute("href")) !== "https://www.missionfragrances.com/products/black-edition")
     fail(`the buy row on ${path} doesn't go straight to the purchase page`);
 }
 
