@@ -1,4 +1,68 @@
-.welcome { margin:auto 0; padding: clamp(14px,3vh,38px) 0 calc(20px + env(safe-area-inset-bottom)); text-align:center; }
+.welcome {
+  flex:1; display:flex; flex-direction:column; min-width:0;
+  padding:6px 0 calc(18px + env(safe-area-inset-bottom)); text-align:center;
+}
+.nav {display:flex;align-items:center;justify-content:space-between;min-height:46px}
+.nav button {
+  min-height:46px; display:inline-flex; align-items:center; gap:3px;
+  color:var(--ink-1); font-size:14px; cursor:pointer;
+}
+.nav button:hover {color:var(--gold-300)}
+.content {margin:auto 0;outline:none;padding:clamp(6px,2dvh,18px) 0}
+.progress {display:flex;justify-content:center;gap:6px;margin-bottom:clamp(14px,2.2dvh,22px)}
+.progress span {
+  width:34px; height:3px; border-radius:10px; background:#ffffff29;
+}
+.progress span[data-active=true] {
+  background:var(--gold-300); box-shadow:0 0 12px #d8aa4860;
+}
+.kicker,.value {
+  color:var(--gold-300); font-size:12px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+}
+.heading {
+  font:400 clamp(37px,6.2dvh,53px)/1.05 var(--font-display),sans-serif;
+  text-transform:uppercase; letter-spacing:.02em; margin-top:7px;
+}
+.intro,.how {
+  margin:8px auto 0; max-width:34ch;
+  color:var(--ink-1); font-size:16px; line-height:1.4; text-wrap:balance;
+}
+.intro strong,.how strong {color:var(--ink-0);font-weight:600;white-space:nowrap}
+.content[data-step=reward] .heading {font-size:clamp(33px,10.7vw,45px)}
+.content[data-step=reward] {padding-block:6px}
+.welcome button {cursor:pointer}
+.example {
+  width:min(60%,28dvh); position:relative; margin:clamp(16px,3dvh,30px) auto;
+}
+.example::before {
+  position:absolute; content:""; inset:-10% -18%;
+  background:radial-gradient(ellipse closest-side, #ddad4e72, transparent);
+}
+.task {font-size:23px;line-height:1.22;font-weight:600;margin-top:5px;letter-spacing:-.025em}
+.how {font-size:15px;margin:clamp(18px,3.5dvh,32px) auto 14px}
+.streak {
+  margin:12px auto 0; display:flex; align-items:center; justify-content:center; gap:6px;
+  color:var(--gold-300); font-size:14px; text-wrap:balance;
+}
+.streak svg {flex-shrink:0}
+.setup {margin-top:clamp(14px,2.8dvh,24px)}
+@media (prefers-reduced-motion:no-preference) {
+  .example {animation:lift .38s cubic-bezier(.23,.9,.3,1.15) backwards}
+}
+@keyframes lift {from {transform:translateY(20px) rotate(-5deg) scale(.82);opacity:0}}
+@media (max-height:760px) {
+  .welcome {padding:2px 0 max(8px,env(safe-area-inset-bottom))}
+  .setup .name {padding:9px 12px}
+  .setup button {min-height:46px}
+  .setup p {margin-block:10px 6px}
+  .content {padding:4px 0}
+  .progress {margin-bottom:10px}
+  .intro,.how {font-size:14px}
+  .streak {font-size:13px;margin-top:8px}
+  .heading,.content[data-step=reward] .heading {font-size:36px}
+  .setup {margin-top:10px}
+}
 .deal {
   display:grid;
   place-items:center;

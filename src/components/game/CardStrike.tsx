@@ -12,14 +12,17 @@ import styles from "./strike.module.css";
 type Phase = "ready" | "aim" | "burst" | "won";
 const periods = { normal: 2180, magic: 1960, rare: 1790, unique: 1530 };
 
-export default function CardStrike({card, recordId, ally, collected, archive = false, children}: {
+type StrikeProps = {
   card: Card;
   ally?: Card;
-  recordId: string;
-  archive?: boolean;
   collected?: number;
   children?: ReactNode;
-}) {
+} & (
+  | { preview: true; recordId?: never; archive?: never }
+  | { preview?: false; recordId: string; archive?: boolean }
+);
+
+export default function CardStrike({card, recordId, ally, collected, archive = false, children, preview}: StrikeProps) {
   const foil = useFoil(recordId);
   const [phase, setPhase] = useState<Phase>(archive ? "won" : "ready");
   const [hit, setHit] = useState<Hit | null>(null);
@@ -78,7 +81,7 @@ export default function CardStrike({card, recordId, ally, collected, archive = f
     if (phase !== "aim") return;
     const result = engine.current?.strike() ?? "perfect";
     setHit(result);
-    if (result === "perfect") awardFoil(recordId);
+    if (result === "perfect" && recordId) awardFoil(recordId);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !engine.current) return setPhase("won");
     setPhase("burst");
@@ -94,8 +97,8 @@ export default function CardStrike({card, recordId, ally, collected, archive = f
 
   const result = hit === "perfect" ? "Perfect timing" : hit === "early" ? "A little early" : "A little late";
   return (
-    <section className={styles.arena} data-phase={phase}>
-      {!archive ? (
+    <section className={styles.arena} data-phase={phase} data-preview={preview}>
+      {preview ? null : !archive ? (
         <div className={styles.top} aria-live="polite">
           <p className={styles.kicker}>{TRIGGERS[card.mission.recommendedTrigger].provedWith} · Mission complete</p>
           <h1>You earned {card.title}</h1>
@@ -130,7 +133,7 @@ export default function CardStrike({card, recordId, ally, collected, archive = f
         <button type="button" onClick={strike} className={styles.strike}><Crosshair size={20}/> Tap to match</button>
         <p className="mt-3 text-sm text-ink-1">{ally ? "A matching card gives you extra time." : "Match the rings to make your card shine."}</p>
       </div>}
-      {phase === "won" && <div className={styles.controls}>
+      {(phase === "won" || preview) && <div className={styles.controls} inert={running}>
         {children}
         {archive && <button onClick={replay} type="button" className={styles.retry}>
           <RotateCcw size={15}/>{foil ? "Play again" : hit ? "Try again" : "Play to make this card shine"}

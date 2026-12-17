@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronRight, CircleCheck, Flame } from "lucide-react";
+import { ChevronRight, CircleHelp, Flame } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Wordmark from "@/components/Wordmark";
 import { CARDS } from "@/content/cards";
-import { TRIGGERS } from "@/content/triggers";
 import { useToast } from "@/components/ui/Toast";
 import { track } from "@/lib/analytics";
 import { store } from "@/lib/data/store";
@@ -14,7 +13,7 @@ import { dealHand } from "@/lib/dailyHand";
 import { computeGame } from "@/lib/game";
 import { completedMissionNumbers } from "@/lib/stats";
 import { useLocalDay } from "./useLocalDay";
-import CollectibleCard from "./CollectibleCard";
+import ChoiceContent from "./ChoiceContent";
 import styles from "./hand.module.css";
 
 export default function Hand({ missions, drafts, owns, showCourse }: {
@@ -65,20 +64,10 @@ export default function Hand({ missions, drafts, owns, showCourse }: {
           const href = won ? `/log/${slot.record.id}` : daily ? `/missions/daily/${value}` : `/missions/${card.number}`;
           return (
             <Link key={value} className={styles.choice} data-tone={value} data-won={won} href={href}>
-              <span aria-hidden className={styles.art}><CollectibleCard card={card} won={won || daily} small /></span>
-              <span className={styles.copy}>
-                <span className={styles.suit}>
-                  {TRIGGERS[value].provedWith}
-                  {kind === "mission" && slot.draft && " · Continue"}
-                  {daily && " · Practice"}
-                </span>
-                <strong>{won ? "Done today" : kind === "removed" ? "Restore entry" : task.label}</strong>
-                <span className={styles.detail}>
-                  {won ? `Tomorrow · ${slot.tomorrow}` : kind === "removed" ? task.label : task.instruction}
-                </span>
-              </span>
-              {won ? <CircleCheck className="text-gold-300" size={21} aria-hidden />
-                : <ChevronRight className="text-gold-300" size={20} aria-hidden />}
+              <ChoiceContent card={card} done={won} practice={daily} draft={kind === "mission" && slot.draft}
+                label={won ? "Done today" : kind === "removed" ? "Restore entry" : task.label}
+                detail={won ? `Tomorrow · ${slot.tomorrow}` : kind === "removed" ? task.label : task.instruction}
+              />
             </Link>
           );
         })}
@@ -87,6 +76,9 @@ export default function Hand({ missions, drafts, owns, showCourse }: {
         <button onClick={showCourse}>See all 30 missions</button>
         {needsSet && <button onClick={setArrived}>My set has arrived</button>}
       </div>
+      <Link href="/onboarding" className="mx-auto flex min-h-11 w-fit items-center gap-2 text-sm text-ink-1">
+        <CircleHelp size={16} aria-hidden />How to play
+      </Link>
     </main>
   );
 }

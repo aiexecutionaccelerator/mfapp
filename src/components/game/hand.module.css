@@ -12,6 +12,7 @@
 }
 .choice {
   --tone: 108 133 158;
+  width:100%;
   display:grid;
   grid-template-columns:clamp(78px,min(25vw,12.3dvh),106px) 1fr 18px;
   align-items:center;

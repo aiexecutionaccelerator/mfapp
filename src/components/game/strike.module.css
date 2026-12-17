@@ -24,6 +24,9 @@
   perspective:900px;
   touch-action:manipulation;
 }
+.arena[data-preview=true] .stage {width:min(50%,21dvh);margin-block:clamp(8px,1.4dvh,16px)}
+/* Reserve the setup controls' height so the portrait stays put during the reveal. */
+.arena[data-preview=true]:not([data-phase=won]) .controls {visibility:hidden;animation:none}
 .shell,.winner,.rays,.effects {position:absolute; pointer-events:none; inset:0; display:block}
 .rays {
   inset:-15% -24%;

@@ -358,6 +358,7 @@ export default function SettingsPage() {
       </Group>
 
       <Group title="Mission Fragrances Guide">
+        <LinkRow label="How to play" onClick={() => router.push("/onboarding")} />
         <LinkRow
           label="How It Works: The S.T.A.R. System"
           onClick={() => router.push("/how-it-works")}
