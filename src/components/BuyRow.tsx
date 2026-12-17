@@ -6,7 +6,7 @@ import { PRODUCT } from "@/content/product";
 import { track } from "@/lib/analytics";
 
 /**
- * The claim-your-set prompt, at the foot of every screen in the app.
+ * The claim-your-set prompt, outside the card and journal flow.
  *
  * `mt-auto` is what "pinned" means here: on a short screen it sits at the
  * bottom above the tab bar, on a long one it follows the content. It is
@@ -17,7 +17,7 @@ import { track } from "@/lib/analytics";
  */
 export default function BuyRow() {
   const pathname = usePathname();
-  if (pathname.startsWith("/shop")) return null;
+  if (pathname.startsWith("/shop") || pathname.startsWith("/missions") || pathname.startsWith("/log") || pathname === "/collection") return null;
 
   return (
     <aside

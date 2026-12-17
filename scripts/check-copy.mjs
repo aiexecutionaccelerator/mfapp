@@ -11,11 +11,11 @@ import { readFileSync } from "node:fs";
 const spec = readFileSync(
   new URL("../docs/specs/curriculum-v2-spec.txt", import.meta.url),
   "utf8",
-);
+).replace(/\r\n/g, "\n");
 const source = readFileSync(
   new URL("../src/content/missions.ts", import.meta.url),
   "utf8",
-);
+).replace(/\r\n/g, "\n");
 
 const STAGES = {
   "Know your code": "standards",

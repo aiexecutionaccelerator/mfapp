@@ -3,6 +3,10 @@
 import { Check, History } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
+import Link from "next/link";
+import { isDemo } from "@/lib/env";
+import { CARDS, cardFor } from "@/content/cards";
+import CollectibleCard, { CardReveal } from "@/components/game/CollectibleCard";
 import MissionTrack from "@/components/MissionTrack";
 import NavAction from "@/components/NavAction";
 import ReminderPrompt from "@/components/ReminderPrompt";
@@ -134,6 +138,7 @@ function MissionDetailInner({
     );
   }
 
+  const card = cardFor(def.number);
   const record = recordFor(missions, def.number);
   const live = record && isLive(record) ? record : null;
   const removed = record?.status === "completed" && record.removed_at ? record : null;
@@ -149,6 +154,23 @@ function MissionDetailInner({
   if (justSaved && justSaved.mission_number === def.number) {
     const done = completedMissionNumbers(missions);
     const allDone = done.size >= MISSION_COUNT;
+    if (card) {
+      const fullPart = CARDS.every(c => done.has(c.number));
+      return (
+        <main className="pt-6 text-center">
+          <Eyebrow tone="gold" className="justify-center">{card.enemy} · Mission complete</Eyebrow>
+          <Headline className="mt-1 text-center">Card earned</Headline>
+          <CardReveal card={card} />
+          <p className="mb-5 text-[15px] text-ink-1">{successLine(def,justSaved)}</p>
+          <Button onClick={() => {
+            if (performance.now() - savedAt >= 500) router.push("/collection");
+          }}>View collection</Button>
+          <Link href="/missions" className="mt-2 inline-flex min-h-12 items-center text-gold-300">Back to my hand</Link>
+          {!isDemo() && done.size === 1 && <ReminderPrompt />}
+          {fullPart && <div className="text-left"><PartRecap after={7} missions={missions} profile={profile}/></div>}
+        </main>
+      );
+    }
     return (
       <main className="fade-in flex flex-1 flex-col pt-10">
         <CompletionMedal quiet={def.kind !== "action"} />
@@ -282,7 +304,7 @@ function MissionDetailInner({
 
   const form = (formMode: FormMode, against: Mission | null) => (
     <>
-      <div aria-hidden className="mt-7 border-t border-[var(--line)]" />
+      {(!card || formMode !== "new") && <div aria-hidden className="mt-7 border-t border-[var(--line)]" />}
       <MissionForm
         key={`${formMode}-${against?.updated_at ?? "new"}`}
         def={def}
@@ -353,7 +375,14 @@ function MissionDetailInner({
     const v1 = legacy ? getMissionDefV1(def.number) : undefined;
     return (
       <main className="pt-2 pb-8">
-        {intro}
+        {card && !legacy ? (
+          <>
+            <NavAction kind="back" href="/missions" />
+            <Link href={`/log/${live.id}`} className="mx-auto block w-[56%]">
+              <CollectibleCard card={card} won />
+            </Link>
+          </>
+        ) : intro}
 
         {legacy && (
           <div className="mt-6 rounded-[14px] border border-[var(--line)] p-4">
@@ -394,7 +423,9 @@ function MissionDetailInner({
           <Button variant="secondary" onClick={() => setMode("edit")}>
             EDIT
           </Button>
-          {next && next !== def.number && (
+          {card ? (
+            <Button onClick={() => router.push("/missions")}>Back to my hand</Button>
+          ) : next && next !== def.number && (
             <Button onClick={() => router.push(`/missions/${next}`)}>
               CONTINUE TO MISSION {next}
             </Button>
@@ -408,13 +439,30 @@ function MissionDetailInner({
 
   return (
     <main className="pt-2 pb-8">
-      {intro}
+      {card && !mode ? (
+        <>
+          <div className="flex items-center justify-between">
+            <NavAction kind="back" href="/missions" />
+            <Eyebrow tone="gold">{TRIGGERS[def.recommendedTrigger].provedWith} · {def.time}</Eyebrow>
+          </div>
+          <div className="my-2 flex items-center gap-4">
+            <div className="w-[29%] shrink-0"><CollectibleCard card={card} small /></div>
+            <Headline level={2}>{def.title}</Headline>
+          </div>
+        </>
+      ) : intro}
       {live && mode === "edit" && (
         <p className="mt-4 text-[14px] text-ink-2">
           Editing your saved record. Its original date stays.
         </p>
       )}
       {form(mode ?? "new", live)}
+      {card && !mode && (
+        <Disclosure className="mt-4" label="About this Mission">
+          <p className="text-base text-ink-1">{def.idea}</p>
+          {def.youtubeId && <MissionVideo youtubeId={def.youtubeId} title={def.title} missionNumber={def.number} label="Watch Antonio explain this first" />}
+        </Disclosure>
+      )}
     </main>
   );
 }

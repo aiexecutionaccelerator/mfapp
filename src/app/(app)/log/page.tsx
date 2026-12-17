@@ -52,10 +52,10 @@ export default function LogPage() {
         <div className="mt-6">
           <EmptyState
             title="Nothing logged yet."
-            body="Start with Mission 1. It takes about 2 minutes."
+            body="Choose a card and finish its mission to save your first entry."
             action={
-              <Button onClick={() => router.push("/missions/1")}>
-                START MISSION 1
+              <Button onClick={() => router.push("/missions")}>
+                CHOOSE A CARD
               </Button>
             }
           />

@@ -15,7 +15,9 @@ import {
   FREQUENCIES,
   type MissionDef,
 } from "@/content/missions";
-import { TRIGGERS } from "@/content/triggers";
+import { cardFor } from "@/content/cards";
+import { hasSet } from "@/lib/stats";
+import { TRIGGERS, TRIGGER_ORDER } from "@/content/triggers";
 import { track } from "@/lib/analytics";
 import {
   SHOWS_RECENT_ACTIONS,
@@ -85,6 +87,7 @@ export default function MissionForm({
   onSaved: (record: Mission) => void;
   onCancel?: () => void;
 }) {
+  const compact = !!cardFor(def.number) && mode === "new";
   const editing = mode === "edit" && !!record;
 
   const initialText = editing
@@ -307,6 +310,16 @@ export default function MissionForm({
 
   return (
     <>
+      {compact ? (
+        <div className="mb-4 flex min-h-12 items-center justify-between gap-2 border-y border-white/10 text-[15px]">
+          <span className="text-ink-1">{hasSet(profile) ? "Spray your scent" : "Your value"}</span>
+          <select aria-label={hasSet(profile) ? "Scent Trigger" : "Your value"} value={trigger}
+            className="min-h-11 rounded-md bg-bg-1 px-3 font-semibold text-gold-300"
+            onChange={e => touch(setTrigger)(e.target.value as Trigger)}>
+            {TRIGGER_ORDER.map(t => <option key={t} value={t}>{TRIGGERS[t].provedWith}</option>)}
+          </select>
+        </div>
+      ) : <>
       <StarStep letter="S" name="Select" detail="your Scent Trigger">
         <FragranceCue
           label={null}
@@ -318,11 +331,12 @@ export default function MissionForm({
 
       <StarStep letter="T" name="Trigger">
         <p className="text-[17px] text-ink-0">
-          Spray your Scent Trigger.
+          {hasSet(profile) ? "Spray your Scent Trigger." : "Keep your chosen value in mind."}
         </p>
       </StarStep>
 
-      <StarStep letter="A" name="Act">
+      </>}
+      <StarStep letter="A" name="Act" compact={compact}>
         <p className="text-[17px] leading-snug text-ink-0">{def.action}</p>
 
         {previousAim && live.aim && (
@@ -364,12 +378,14 @@ export default function MissionForm({
         <BlockerPanel blockers={blockers} />
       </StarStep>
 
-      <StarStep letter="R" name="Record" last>
+      <StarStep letter="R" name="Record" last compact={compact}>
         <p id={`prompt-${def.number}`} className="text-[17px] leading-snug text-ink-0">
           {def.prompt}
         </p>
 
         {/* Tap one to start the sentence, then finish it in your own words. */}
+        <details open={!compact || def.kind === "code"} className="mt-2">
+          <summary className="cursor-pointer py-2 text-sm text-gold-300">Sentence starters</summary>
         <div role="group" aria-label="Start with" className="mt-3 flex flex-wrap gap-2">
           {def.starters.map((starter) => (
             <button
@@ -383,6 +399,7 @@ export default function MissionForm({
           ))}
         </div>
 
+        </details>
         <Field
           className="mt-3"
           variant="prominent"
@@ -393,8 +410,8 @@ export default function MissionForm({
           autoComplete="off"
           maxLength={textLimitFor(def.number)}
           multiline
-          rows={4}
-          placeholder={
+          rows={compact ? 2 : 4}
+          placeholder={compact ? "Write one sentence…" :
             def.starters.every((x) => /[.!?]$/.test(x.trim()))
               ? "Pick one above, or write your own."
               : "Tap a starter above, or write your own."
@@ -449,7 +466,7 @@ export default function MissionForm({
         )}
 
         {isAction && !editing && (
-          <label className="mt-5 flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--line)] px-4">
+          <label className={cn(compact ? "mt-2" : "mt-5", "flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--line)] px-4")}>
             <input
               type="checkbox"
               checked={confirmed}
@@ -475,10 +492,10 @@ export default function MissionForm({
 
         {/* The page's one primary action spans the full width, out from
             under the step indent, so it never wraps. */}
-        <div className="mt-4 -ml-12 space-y-2">
+        <div className={cn("mt-4 space-y-2", !compact && "-ml-12")}>
           {/* Which bottle this saves with, right where he commits (Antonio
               couldn't tell which he had picked, 23 Nov). */}
-          {!editing && (
+          {!editing && !compact && (
             <p className="text-center text-[14px] text-ink-2">
               Recording with{" "}
               <span className="font-semibold text-ink-0">{TRIGGERS[trigger].provedWith}</span>
@@ -488,7 +505,7 @@ export default function MissionForm({
             </p>
           )}
           <Button loading={pending === "save"} onClick={() => void save()}>
-            {primaryLabel(def, editing)}
+            {compact ? "Save and reveal card" : primaryLabel(def, editing)}
           </Button>
           {editing ? (
             <Button variant="ghost" onClick={onCancel}>
@@ -572,6 +589,7 @@ export function StarStep({
   name,
   detail,
   last = false,
+  compact = false,
   children,
 }: {
   letter: string;
@@ -579,11 +597,13 @@ export function StarStep({
   /** Grey words after the step's name: SELECT your scent trigger. */
   detail?: string;
   last?: boolean;
+  compact?: boolean;
   children: React.ReactNode;
 }) {
   // Each step lights its letter and fills the rail to the next one as it
   // scrolls into view, so the four read as a path he's moving down.
   const { ref, inView } = useInView<HTMLElement>();
+  if (compact) return <section className="mt-4" aria-label={name}>{children}</section>;
   return (
     <section
       ref={ref}

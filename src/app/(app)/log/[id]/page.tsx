@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
+import { cardFor } from "@/content/cards";
+import CollectibleCard from "@/components/game/CollectibleCard";
 import NavAction from "@/components/NavAction";
 import Button from "@/components/ui/Button";
 import Eyebrow from "@/components/ui/Eyebrow";
@@ -48,6 +50,7 @@ export default function LogDetailPage({
     );
   }
 
+  const card = cardFor(mission.mission_number ?? 0);
   const isMission = mission.mission_number !== null;
 
   // One entry, one sentence. Rows from the old declare-then-record flow kept
@@ -120,9 +123,12 @@ export default function LogDetailPage({
       {editing ? (
         <NavAction kind="back" onClick={() => setEditing(false)} />
       ) : (
-        <NavAction kind="back" href="/log" />
+        <NavAction kind="back" href={card && !mission.removed_at ? "/collection" : "/log"} />
       )}
 
+      {card && !mission.removed_at && mission.status === "completed" && (
+        <div className="mx-auto w-[66%]"><CollectibleCard card={card} won /></div>
+      )}
       <div className="mt-6">
         <Eyebrow accent={mission.trigger}>
           {TRIGGERS[mission.trigger].name}

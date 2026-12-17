@@ -7,8 +7,7 @@
  * events an hour and 2 KB each, so samples are batched and compact).
  *
  * Never recorded: anything he types, or the text of long buttons (his own
- * code lines are buttons). Only runs after he accepts the notice
- * (ConsentBanner); rejecting stops it, and Settings can change the choice.
+ * code lines are buttons). Only runs with explicit opt-in. Settings controls the choice.
  */
 import { track } from "@/lib/analytics";
 

@@ -6,16 +6,15 @@ import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Headline from "@/components/ui/Headline";
 import { useToast } from "@/components/ui/Toast";
-import { STAR_STEPS } from "@/content/triggers";
 import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 
 const NAME_KEY = "mission.onboardingName";
 
 /**
- * One screen (17 Dec 2026): his name, the four steps in a line each, and
+ * One screen (17 Dec 2026): his name, the card loop, and
  * "Do you have your set?", which takes him straight into a Mission he can do
- * now: Mission 1 (the shrine) with his set, Mission 2 without it.
+ * now, with or without his set.
  *
  * It used to be a setup screen (name and identity sentence) and three How It
  * Works screens before any Mission; 52 of 62 signups never completed one.
@@ -68,7 +67,7 @@ export default function OnboardingPage() {
       track("set_status_selected", { setStatus: hasSet ? "arrived" : "none", via: "onboarding" });
       track("onboarding_completed");
       window.sessionStorage.removeItem(NAME_KEY);
-      router.replace(hasSet ? "/missions/1" : "/missions/2");
+      router.replace("/missions");
     } catch {
       finishing.current = false;
       setPending(null);
@@ -84,26 +83,16 @@ export default function OnboardingPage() {
         <Field label="Your name" value={name} onChange={setName} maxLength={60} autoComplete="name" />
       </div>
 
-      <p className="eyebrow mt-8 text-gold-300">How it works</p>
-      <ol className="mt-3 space-y-2.5">
-        {STAR_STEPS.map((step) => (
-          <li key={step.letter} className="flex items-baseline gap-3">
-            <span aria-hidden className="font-display text-gold-gradient w-5 shrink-0 text-center text-[22px] leading-none">
-              {step.letter}
-            </span>
-            <span className="text-[16px] leading-snug text-ink-0">
-              <span className="sr-only">{step.name}: </span>
-              {step.text}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <p className="mt-6 text-[17px] leading-relaxed text-ink-1">
+        Choose a card. Do the mission in real life. Write one sentence about it
+        to reveal the card you’ve earned.
+      </p>
 
       <div className="mt-auto pt-10">
         <p className="mb-3 text-center text-[17px] text-ink-0">Do you have your set?</p>
         <div className="space-y-2">
           <Button loading={pending === true} disabled={!ready || pending !== null} onClick={() => void finish(true)}>
-            YES, START MISSION 1
+            YES, SHOW MY CARDS
           </Button>
           <Button
             variant="secondary"

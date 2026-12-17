@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-display: "Bebas Neue";
+  --font-body: "Inter";
   /* Surfaces */
   --bg-0: #07090d;
   --bg-1: #0b0e14;

@@ -1,0 +1,47 @@
+.play { text-align:center; min-width:0; }
+.heading {
+  font: 400 clamp(31px,min(11.5vw,5.8dvh),49px)/1.1 var(--font-display),sans-serif;
+  text-transform:uppercase; letter-spacing:.03em;
+  margin:clamp(5px,1.3dvh,22px) 0 5px;
+}
+.fan {
+  --size: min(63%, 31dvh);
+  position: relative;
+  margin: 0 -20px;
+  display:grid;
+  place-items:center;
+  padding: 21px 0 28px;
+  touch-action:pan-y;
+  overflow:clip;
+  background: radial-gradient(ellipse 62% 53% at center, #87632e50, transparent);
+}
+.fan button {
+  width:var(--size); grid-area:1/1; z-index:2;
+  cursor:pointer;
+  transition: transform 370ms cubic-bezier(.22,.8,.24,1), filter 320ms;
+}
+.fan button:not([data-side="0"]) { z-index:1; filter:brightness(.7) saturate(.85); }
+.fan button[data-side="-1"] { transform: translate(-49%,6%) rotate(-13deg) scale(.82); }
+.fan button[data-side="1"] { transform: translate(49%,6%) rotate(13deg) scale(.82); }
+.fan button[data-side="0"]:active { transform: scale(.98); }
+.choices { display:flex; align-items:stretch; gap:4px; }
+.choices button {
+  cursor:pointer; flex:1; display:grid; gap:3px;
+  padding: 7px 2px 9px; font-size:12px; color:#c0baaf;
+  border-bottom: 2px solid #ffffff21;
+}
+.choices button span:first-child { font-size:clamp(13px,3.8vw,15px); font-weight:600; }
+.choices button[aria-pressed=true] {
+  border-color:#deb860; color:var(--gold-300);
+  background:linear-gradient(transparent,#bb95451a);
+}
+.primary {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:54px; border-radius:12px; background:linear-gradient(115deg,#b98a3c,#f4da92 48%,#ce9e4c);
+  color:#17120c; font-weight:700; font-size:15px; letter-spacing:.04em;
+  border:1px solid #feeac071; box-shadow: 0 4px 20px #d99a291c;
+}
+.more { margin: 9px auto 0; display:flex; justify-content:space-around; }
+.more button,.more a { cursor:pointer; display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink-1);font-size:14px;min-height:44px; }
+@media (max-height:720px) { .fan {padding:12px 0 19px;--size:min(58%, 28dvh)} }
+@media (prefers-reduced-motion:reduce){.fan button { transition:none; }}

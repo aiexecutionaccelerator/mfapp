@@ -1,23 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter } from "next/font/google";
+import "@fontsource/bebas-neue/latin-400.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
 import type { ReactNode } from "react";
 import AppShell from "@/components/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SHARE_TEXT, SHARE_URL } from "@/lib/share";
 import "./globals.css";
-
-const display = Bebas_Neue({
-  variable: "--font-display",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const body = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   // Absolute URLs for the share preview image (opengraph-image.tsx).
@@ -58,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en">
       <body className="antialiased">
         <ToastProvider>
           <AppShell>{children}</AppShell>

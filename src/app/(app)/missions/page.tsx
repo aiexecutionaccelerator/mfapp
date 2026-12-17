@@ -3,6 +3,7 @@
 import { Check, ChevronRight, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Hand from "@/components/game/Hand";
 import FragranceTrio from "@/components/FragranceTrio";
 import { LevelChip } from "@/components/game/Level";
 import MissionTrack from "@/components/MissionTrack";
@@ -98,7 +99,8 @@ export default function MissionListPage() {
   const { showToast } = useToast();
   const { profile, missions, drafts, error, refresh } = useAppData();
 
-  const [showAll, setShowAll] = useState(false);
+  const [course, setCourse] = useState(false);
+  const [showAll, setShowAll] = useState(true);
 
   async function markSetHere() {
     try {
@@ -130,6 +132,11 @@ export default function MissionListPage() {
   const completed = completedMissionNumbers(missions);
   const drafted = new Set((drafts ?? []).map((d) => d.mission_number));
   const owns = hasSet(profile);
+  if (!course) {
+    const removed = new Set(missions.flatMap(m => m.removed_at && m.mission_number ? [m.mission_number] : []));
+    return <Hand done={completed} removed={removed} drafts={drafted} owns={owns}
+      showCourse={() => { setCourse(true); window.scrollTo(0, 0); }} />;
+  }
   const continueNumber = nextMissionNumber(missions, { hasSet: owns });
   const continueMission = MISSIONS.find((m) => m.number === continueNumber);
 
@@ -151,6 +158,7 @@ export default function MissionListPage() {
         {stats.missionsCompleted > 0 && <LevelChip game={computeGame(missions)} />}
       </div>
 
+      <Button variant="secondary" className="mt-4" onClick={() => setCourse(false)}>Back to my hand</Button>
       <Headline className="mt-6">YOUR 30-DAY MISSION</Headline>
       {stats.missionsCompleted > 0 && (
         <p className="eyebrow mt-3 text-gold-300">

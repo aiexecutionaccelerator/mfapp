@@ -4,6 +4,10 @@ import { codeLines, liveRecordFor } from "@/lib/curriculum";
 import type { Trigger } from "@/lib/data/types";
 import { Achievements, LevelCard } from "@/components/game/Level";
 import { computeGame } from "@/lib/game";
+import Link from "next/link";
+import { isDemo } from "@/lib/env";
+import DemoBanner from "@/components/DemoBanner";
+import { Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Button from "@/components/ui/Button";
@@ -31,7 +35,7 @@ export default function ProgressPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { missions, error, refresh } = useAppData();
+  const { profile, missions, error, refresh } = useAppData();
 
   useEffect(() => {
     if (!error) return;
@@ -58,7 +62,12 @@ export default function ProgressPage() {
 
   return (
     <main className="pt-4 pb-8">
-      <Headline>YOUR PROGRESS</Headline>
+      <div className="flex items-center justify-between gap-3">
+        <Headline>Profile</Headline>
+        <Link href="/settings" className="flex min-h-11 items-center gap-2 text-sm text-gold-300"><Settings size={18} />Settings</Link>
+      </div>
+      {isDemo() && <DemoBanner />}
+      {profile?.display_name && <p className="mt-2 break-words text-ink-1">{profile.display_name}</p>}
 
       <LevelCard game={game} />
 

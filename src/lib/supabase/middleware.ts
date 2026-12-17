@@ -7,6 +7,7 @@ const PROTECTED = [
   "/course",
   "/missions",
   "/log",
+  "/collection",
   "/progress",
   "/settings",
   "/share",

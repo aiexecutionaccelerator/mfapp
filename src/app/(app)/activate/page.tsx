@@ -15,6 +15,7 @@ import { track } from "@/lib/analytics";
 import { notRealWords, unfinishedLine, withStarter } from "@/lib/curriculum";
 import { store, useAppData } from "@/lib/data/store";
 import { GainSummary } from "@/components/game/Level";
+import { hasSet } from "@/lib/stats";
 import { gainFrom } from "@/lib/game";
 import { PROOF_TEXT_MAX, type Mission, type Trigger } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,8 @@ function Activate() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [logged, setLogged] = useState<Mission | null>(null);
-  const { missions } = useAppData();
+  const { missions, profile } = useAppData();
+  const owns = profile && hasSet(profile);
   const submitting = useRef(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const value = TRIGGERS[trigger].provedWith;
@@ -142,10 +144,10 @@ function Activate() {
     <main className="flex flex-1 flex-col pt-6">
       <Headline>ACTIVATE</Headline>
       <p className="mt-3 text-[19px] leading-snug text-ink-0">
-        Wearing the fragrance today? Log what you did with it.
+        {owns ? "Wearing the fragrance today? Log what you did with it." : "Log a time you put one of your values into practice."}
       </p>
 
-      <StarStep letter="S" name="Select" detail="your Scent Trigger">
+      <StarStep letter="S" name="Select" detail={owns ? "your Scent Trigger" : "your value"}>
         <FragranceCue label={null} value={trigger} onChange={(t) => { setTrigger(t); setError(null); }} />
         <p key={trigger} aria-live="polite" className="fade-in mt-3 text-[15px] leading-snug text-ink-1">
           {TRIGGERS[trigger].definition}
@@ -153,7 +155,7 @@ function Activate() {
       </StarStep>
 
       <StarStep letter="T" name="Trigger">
-        <p className="text-[17px] text-ink-0">Spray {value}.</p>
+        <p className="text-[17px] text-ink-0">{owns ? `Spray ${value}.` : `Keep ${value} in mind.`}</p>
       </StarStep>
 
       <StarStep letter="A" name="Act">

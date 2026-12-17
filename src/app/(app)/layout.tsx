@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { isDemo } from "@/lib/env";
 import BuyRow from "@/components/BuyRow";
 import TabBar from "@/components/TabBar";
 import { useAppData } from "@/lib/data/store";
@@ -13,7 +14,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const { profile, error } = useAppData();
 
   useEffect(() => {
-    if (profile && !profile.onboarding_completed) router.replace("/onboarding");
+    if (!isDemo() && profile && !profile.onboarding_completed) router.replace("/onboarding");
   }, [profile, router]);
 
   useEffect(() => {

@@ -23,6 +23,7 @@ import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 import {
   DEV_TOOLS,
+  isDemo,
   LEGAL_PRIVACY_URL,
   LEGAL_TERMS_URL,
   SUPPORT_EMAIL,
@@ -411,9 +412,11 @@ export default function SettingsPage() {
         />
       </Group>
 
-      <Group title="Usage data">
-        <UsageSetting />
-      </Group>
+      {!isDemo() && (
+        <Group title="Usage data">
+          <UsageSetting />
+        </Group>
+      )}
 
       <Group title="Legal & support">
         <a

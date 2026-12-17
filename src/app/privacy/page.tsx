@@ -75,13 +75,13 @@ export default function PrivacyPage() {
 
       <Section title="Usage data">
         <p>
-          If you accept the notice in the App, we record how the App is used:
+          If you opt in to sharing usage data, we record how you use the App, including
           which screens and sections you view and for how long, what you tap,
           how you scroll and, with a mouse, where the cursor moves. We never
           record what you type. It is stored with your account in our own
           database, is used only to improve the App, and is not shared or
           sold. You can turn it off at any time in Settings, under Usage
-          data. If you reject the notice, none of this is recorded.
+          data. This recording is off by default.
         </p>
       </Section>
 

@@ -83,7 +83,7 @@ export default function Field({
           className={cn(
             shared,
             "resize-none",
-            prominent ? "min-h-[168px]" : "min-h-28",
+            prominent ? (rows <= 2 ? "min-h-24" : "min-h-[168px]") : "min-h-28",
           )}
           value={value}
           rows={rows}
@@ -117,7 +117,7 @@ export default function Field({
           className={cn(
             "mt-2 text-right text-[13px] text-ink-2",
             // Quiet until it matters — a counter is not the point of the page.
-            prominent && value.length < maxLength * 0.8 && "opacity-0",
+            prominent && value.length < maxLength * 0.8 && (rows <= 2 ? "hidden" : "opacity-0"),
           )}
           aria-hidden={prominent && value.length < maxLength * 0.8}
         >

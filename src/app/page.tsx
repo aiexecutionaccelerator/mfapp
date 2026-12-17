@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
-import DemoRouter from "@/app/DemoRouter";
 import { isDemo } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function RootPage() {
-  if (isDemo()) return <DemoRouter />;
+  if (isDemo()) redirect("/missions");
 
   const supabase = await createClient();
   const {
