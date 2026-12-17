@@ -14,7 +14,7 @@ export default function UsageSetting() {
       <div>
         <p className="text-[17px] text-ink-0">Share usage data</p>
         <p className="mt-1 text-[13px] text-ink-2">
-          Screens, taps and scrolling, to improve the app. Never what you type.
+          Helps us improve your experience. Never includes what you type.
         </p>
       </div>
       <button

@@ -27,9 +27,9 @@ export default function UsageTracker() {
     >
       <div className="w-full max-w-[406px] rounded-[16px] border border-[var(--line-strong)] bg-[var(--bg-1)] p-4 shadow-[0_12px_40px_rgba(0,0,0,.6)]">
         <p className="text-[14px] leading-snug text-ink-1">
-          We record how the app is used (screens, taps and scrolling, never what you type) to make it better.{" "}
+          We use usage data to improve your experience. It never includes what you type.{" "}
           <Link href="/privacy" className="text-gold-300 underline">
-            Privacy
+            Learn more
           </Link>
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
