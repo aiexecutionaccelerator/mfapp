@@ -15,9 +15,10 @@ import {
   FREQUENCIES,
   type MissionDef,
 } from "@/content/missions";
-import { cardFor } from "@/content/cards";
 import { hasSet } from "@/lib/stats";
-import { TRIGGERS, TRIGGER_ORDER } from "@/content/triggers";
+import { cardFor } from "@/content/cards";
+import CardMoves from "@/components/game/CardMoves";
+import { TRIGGERS } from "@/content/triggers";
 import { track } from "@/lib/analytics";
 import {
   SHOWS_RECENT_ACTIONS,
@@ -87,7 +88,6 @@ export default function MissionForm({
   onSaved: (record: Mission) => void;
   onCancel?: () => void;
 }) {
-  const compact = !!cardFor(def.number) && mode === "new";
   const editing = mode === "edit" && !!record;
 
   const initialText = editing
@@ -149,12 +149,12 @@ export default function MissionForm({
       ? recentActions(missions, { exclude: def.number })
       : null;
 
-  function input(): RecordInput {
+  function input(actionConfirmed: boolean): RecordInput {
     return {
       mission_number: def.number,
       trigger,
       text,
-      confirmed: isAction ? confirmed || editing : true,
+      confirmed: isAction ? actionConfirmed || editing : true,
       context,
       focus_area: def.number === 21 ? focus : null,
       frequency: isPlan ? frequency : null,
@@ -169,10 +169,10 @@ export default function MissionForm({
     requestAnimationFrame(() => errorRef.current?.focus());
   }
 
-  async function save() {
+  async function save(actionConfirmed = confirmed) {
     if (submitting.current) return;
     setError(null);
-    const values = input();
+    const values = input(actionConfirmed);
     const problem = validateRecord(values, missions, {
       previousReviewDate: editing ? record.review_date : null,
       skipPrerequisites: editing,
@@ -308,18 +308,19 @@ export default function MissionForm({
     });
   }
 
+  if (mode === "new" && cardFor(def.number)) {
+    return (
+      <CardMoves def={def} text={text} setText={touch(setText)} owns={hasSet(profile)}
+        trigger={trigger} setTrigger={touch(setTrigger)} pending={pending === "save"}
+        onConfirm={() => void save(true)} draftState={draftState}
+        feedback={<p tabIndex={-1} ref={errorRef} role="alert" className="text-sm text-[var(--danger)]">{error}</p>}>
+        {def.photo && <PhotoInput value={photo} onChange={setPhoto} />}
+      </CardMoves>
+    );
+  }
+
   return (
     <>
-      {compact ? (
-        <div className="mb-4 flex min-h-12 items-center justify-between gap-2 border-y border-white/10 text-[15px]">
-          <span className="text-ink-1">{hasSet(profile) ? "Spray your scent" : "Your value"}</span>
-          <select aria-label={hasSet(profile) ? "Scent Trigger" : "Your value"} value={trigger}
-            className="min-h-11 rounded-md bg-bg-1 px-3 font-semibold text-gold-300"
-            onChange={e => touch(setTrigger)(e.target.value as Trigger)}>
-            {TRIGGER_ORDER.map(t => <option key={t} value={t}>{TRIGGERS[t].provedWith}</option>)}
-          </select>
-        </div>
-      ) : <>
       <StarStep letter="S" name="Select" detail="your Scent Trigger">
         <FragranceCue
           label={null}
@@ -335,8 +336,7 @@ export default function MissionForm({
         </p>
       </StarStep>
 
-      </>}
-      <StarStep letter="A" name="Act" compact={compact}>
+      <StarStep letter="A" name="Act">
         <p className="text-[17px] leading-snug text-ink-0">{def.action}</p>
 
         {previousAim && live.aim && (
@@ -378,14 +378,12 @@ export default function MissionForm({
         <BlockerPanel blockers={blockers} />
       </StarStep>
 
-      <StarStep letter="R" name="Record" last compact={compact}>
+      <StarStep letter="R" name="Record" last>
         <p id={`prompt-${def.number}`} className="text-[17px] leading-snug text-ink-0">
           {def.prompt}
         </p>
 
         {/* Tap one to start the sentence, then finish it in your own words. */}
-        <details open={!compact || def.kind === "code"} className="mt-2">
-          <summary className="cursor-pointer py-2 text-sm text-gold-300">Sentence starters</summary>
         <div role="group" aria-label="Start with" className="mt-3 flex flex-wrap gap-2">
           {def.starters.map((starter) => (
             <button
@@ -399,7 +397,6 @@ export default function MissionForm({
           ))}
         </div>
 
-        </details>
         <Field
           className="mt-3"
           variant="prominent"
@@ -410,8 +407,8 @@ export default function MissionForm({
           autoComplete="off"
           maxLength={textLimitFor(def.number)}
           multiline
-          rows={compact ? 2 : 4}
-          placeholder={compact ? "Write one sentence…" :
+          rows={4}
+          placeholder={
             def.starters.every((x) => /[.!?]$/.test(x.trim()))
               ? "Pick one above, or write your own."
               : "Tap a starter above, or write your own."
@@ -466,7 +463,7 @@ export default function MissionForm({
         )}
 
         {isAction && !editing && (
-          <label className={cn(compact ? "mt-2" : "mt-5", "flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--line)] px-4")}>
+          <label className="mt-5 flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--line)] px-4">
             <input
               type="checkbox"
               checked={confirmed}
@@ -492,10 +489,10 @@ export default function MissionForm({
 
         {/* The page's one primary action spans the full width, out from
             under the step indent, so it never wraps. */}
-        <div className={cn("mt-4 space-y-2", !compact && "-ml-12")}>
+        <div className="mt-4 -ml-12 space-y-2">
           {/* Which bottle this saves with, right where he commits (Antonio
               couldn't tell which he had picked, 23 Nov). */}
-          {!editing && !compact && (
+          {!editing && (
             <p className="text-center text-[14px] text-ink-2">
               Recording with{" "}
               <span className="font-semibold text-ink-0">{TRIGGERS[trigger].provedWith}</span>
@@ -505,7 +502,7 @@ export default function MissionForm({
             </p>
           )}
           <Button loading={pending === "save"} onClick={() => void save()}>
-            {compact ? "Save and reveal card" : primaryLabel(def, editing)}
+            {primaryLabel(def, editing)}
           </Button>
           {editing ? (
             <Button variant="ghost" onClick={onCancel}>
@@ -589,7 +586,6 @@ export function StarStep({
   name,
   detail,
   last = false,
-  compact = false,
   children,
 }: {
   letter: string;
@@ -597,13 +593,11 @@ export function StarStep({
   /** Grey words after the step's name: SELECT your scent trigger. */
   detail?: string;
   last?: boolean;
-  compact?: boolean;
   children: React.ReactNode;
 }) {
   // Each step lights its letter and fills the rail to the next one as it
   // scrolls into view, so the four read as a path he's moving down.
   const { ref, inView } = useInView<HTMLElement>();
-  if (compact) return <section className="mt-4" aria-label={name}>{children}</section>;
   return (
     <section
       ref={ref}

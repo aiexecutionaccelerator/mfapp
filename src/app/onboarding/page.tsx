@@ -3,12 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
+import CollectibleCard from "@/components/game/CollectibleCard";
+import Wordmark from "@/components/Wordmark";
+import { dealHand } from "@/content/cards";
+import styles from "./onboarding.module.css";
+
 import Headline from "@/components/ui/Headline";
 import { useToast } from "@/components/ui/Toast";
 import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 
+const openingHand = dealHand(new Set(), false, new Set());
 const NAME_KEY = "mission.onboardingName";
 
 /**
@@ -76,34 +81,31 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col pt-8 pb-10">
-      <Headline>WELCOME TO YOUR MISSION</Headline>
-
-      <div className="mt-6">
-        <Field label="Your name" value={name} onChange={setName} maxLength={60} autoComplete="name" />
+    <main className={styles.welcome}>
+      <Wordmark className="justify-center" />
+      <div aria-hidden className={styles.deal}>
+        {openingHand.map(card => (
+          <div key={card.number}><CollectibleCard card={card} small /></div>
+        ))}
       </div>
-
-      <p className="mt-6 text-[17px] leading-relaxed text-ink-1">
-        Choose a card. Do the mission in real life. Write one sentence about it
-        to reveal the card you’ve earned.
+      <Headline>Your first hand</Headline>
+      <p className="mt-2 text-[16px] leading-snug text-ink-1">
+        Pick an opponent. Beat it with a real-world move. Time your strike to turn the card into foil.
       </p>
-
-      <div className="mt-auto pt-10">
-        <p className="mb-3 text-center text-[17px] text-ink-0">Do you have your set?</p>
-        <div className="space-y-2">
-          <Button loading={pending === true} disabled={!ready || pending !== null} onClick={() => void finish(true)}>
-            YES, SHOW MY CARDS
-          </Button>
-          <Button
-            variant="secondary"
-            loading={pending === false}
-            disabled={!ready || pending !== null}
-            onClick={() => void finish(false)}
-          >
-            NOT YET, START WITHOUT IT
-          </Button>
-        </div>
-        {!ready && <p className="mt-3 text-center text-[13px] text-ink-2">Enter your name to start.</p>}
+      <label className="mt-5 block text-left text-sm text-ink-1">
+        Your name
+        <input className={styles.name} value={name} onChange={e => setName(e.target.value)}
+          autoComplete="given-name" maxLength={60} placeholder="First name" />
+      </label>
+      <p className="mt-5 mb-3 text-[16px]">Do you have your fragrance set?</p>
+      <div className="grid gap-2">
+        <Button loading={pending === true} disabled={!ready || pending !== null} onClick={() => void finish(true)}>
+          Yes, deal my cards
+        </Button>
+        <Button variant="secondary" loading={pending === false}
+          disabled={!ready || pending !== null} onClick={() => void finish(false)}>
+          Play without a set
+        </Button>
       </div>
     </main>
   );

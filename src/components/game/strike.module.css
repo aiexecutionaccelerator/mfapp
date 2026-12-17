@@ -1,0 +1,100 @@
+.arena {
+  position: relative;
+  isolation: isolate;
+  overflow-x:clip;
+  margin-inline:-20px;
+  padding-inline:20px;
+  text-align: center;
+}
+.top { min-height: 104px; }
+.top :is(h1,h2) {
+  margin: 3px auto 5px;
+  font: 400 clamp(34px, 5.8dvh, 50px)/1.05 var(--font-display),sans-serif;
+  text-transform:uppercase;
+}
+.top p {font-size:15px; color:var(--ink-1); text-wrap:balance}
+.top .kicker {font-size:12px; text-transform:uppercase; font-weight:600; letter-spacing:.14em; color:var(--gold-300)}
+.stage {
+  display:block;
+  position:relative;
+  margin:clamp(8px, 2.1dvh, 24px) auto clamp(21px, 3.6dvh, 40px);
+  width:min(76%, 35dvh);
+  aspect-ratio:5/7;
+  perspective:900px;
+  touch-action:manipulation;
+  cursor:crosshair;
+}
+.stage:disabled {cursor:default}
+.shell,.winner,.rays,.effects {position:absolute; pointer-events:none; inset:0; display:block}
+.rays {
+  inset:-15% -24%;
+  background:radial-gradient(ellipse,#ffd673aa 5%,#b0732840 53%,transparent 71%);
+  mask-image: radial-gradient(ellipse,#000 45%,transparent 71%);
+}
+.arena[data-phase="aim"] .winner {opacity:0}
+.arena[data-phase="aim"] .rays {animation:breathe 2.3s ease-in-out infinite alternate}
+.effects {
+  width:min(274%, calc(100vw - 20px));
+  height:175%;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:3;
+}
+.arena[data-phase="burst"] .shell {animation:rupture 460ms linear forwards}
+.arena[data-phase="burst"] .winner {animation:land 1.16s .45s cubic-bezier(.19,.74,.19,1.13) both}
+.arena[data-phase="burst"] .rays {animation:detonate 1.5s .36s both}
+.arena[data-phase="burst"] .rays::after {
+  content:"";
+  position:absolute; inset:-20%;
+  background:repeating-conic-gradient(from 40deg,#ffc24c78 0deg, transparent 3deg 13deg,#ffe9aa4d 14deg,transparent 21deg 28deg);
+  mix-blend-mode:screen;
+  animation:spin 1.5s .4s both;
+}
+.arena[data-phase="burst"] .winner::after {
+  content:""; position:absolute; inset:1%;
+  background:linear-gradient(115deg, transparent 34%, #fad68630 45%, #fffbefbe 50%, transparent 58%) 100% 0 / 315% 100%;
+  animation:glint .8s .96s ease-out both;
+  mix-blend-mode:screen;
+}
+.arena[data-phase="burst"] .verdict {animation:result .43s .79s both}
+.controls {animation:result .24s ease-out}
+.strike,.retry {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  cursor:pointer; margin:0 auto; touch-action:manipulation;
+}
+.strike {
+  width:100%; min-height:56px; font-size:17px; border-radius:14px;
+  background:linear-gradient(110deg,#be8c39,#ffe8ae,#d7a446);
+  box-shadow:0 4px 25px #edb4372b;
+  color:#171005; font-weight:700;
+}
+.retry {font-size:15px; min-height:48px; color:var(--gold-300)}
+@keyframes result {from {transform:translateY(8px); opacity:0}}
+@keyframes breathe {from {opacity:.5} to {opacity:1}}
+@keyframes rupture {
+  0% {transform:none}
+  10%,38%,66% {transform:translate(-2px,1px) rotate(-.8deg)}
+  24%,51%,78% {transform:translate(2px,-2px) rotate(.7deg)}
+  78% {filter:brightness(1.25)}
+  99% {opacity:1;filter:brightness(2.4)}
+  100% {opacity:0;transform:none}
+}
+@keyframes land {
+  0% {transform:translateZ(-560px) rotateY(-72deg) rotateZ(-16deg); filter:brightness(3.2);opacity:0}
+  16% {opacity:1}
+  38% {transform:translateZ(114px) rotateY(10deg) rotateZ(3deg); filter:brightness(1.33)}
+  63% {transform:translateZ(-28px) rotateX(4deg) rotateZ(-1deg);filter:brightness(.97)}
+  82% {transform:translateZ(11px) rotateY(-2deg)}
+  100% {transform:none;filter:none}
+}
+@keyframes detonate {
+  0% {transform:scale(.67)}
+  21% {transform:scale(1.8);filter:brightness(2)}
+  100% {transform:none;filter:none}
+}
+@keyframes glint {to {background-position:0 0}}
+@keyframes spin {from {transform:rotate(-23deg)} to {transform:rotate(36deg); opacity:0}}
+@media (prefers-reduced-motion:reduce) {
+  .arena .controls,.arena[data-phase="aim"] .rays {animation:none}
+}

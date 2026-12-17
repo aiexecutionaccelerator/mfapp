@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
-import { cardFor } from "@/content/cards";
-import CollectibleCard from "@/components/game/CollectibleCard";
+import { allyFor, cardFor } from "@/content/cards";
+import CardStrike from "@/components/game/CardStrike";
 import NavAction from "@/components/NavAction";
 import Button from "@/components/ui/Button";
 import Eyebrow from "@/components/ui/Eyebrow";
@@ -127,7 +127,7 @@ export default function LogDetailPage({
       )}
 
       {card && !mission.removed_at && mission.status === "completed" && (
-        <div className="mx-auto w-[66%]"><CollectibleCard card={card} won /></div>
+        <CardStrike archive card={card} recordId={mission.id} ally={allyFor(card, missions ?? [])} />
       )}
       <div className="mt-6">
         <Eyebrow accent={mission.trigger}>

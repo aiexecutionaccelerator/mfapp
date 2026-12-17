@@ -5,8 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { isDemo } from "@/lib/env";
-import { CARDS, cardFor } from "@/content/cards";
-import CollectibleCard, { CardReveal } from "@/components/game/CollectibleCard";
+import { CARDS, cardFor, allyFor, nextRival } from "@/content/cards";
+import CardStrike from "@/components/game/CardStrike";
+import CollectibleCard from "@/components/game/CollectibleCard";
 import MissionTrack from "@/components/MissionTrack";
 import NavAction from "@/components/NavAction";
 import ReminderPrompt from "@/components/ReminderPrompt";
@@ -156,17 +157,19 @@ function MissionDetailInner({
     const allDone = done.size >= MISSION_COUNT;
     if (card) {
       const fullPart = CARDS.every(c => done.has(c.number));
+      const unavailable = new Set([...done, ...missions.flatMap(m => m.removed_at && m.mission_number ? [m.mission_number] : [])]);
+      const rival = nextRival(card, unavailable, hasSet(profile));
+      const more = CARDS.some(c => !unavailable.has(c.number) && (c.number !== 1 || hasSet(profile)));
       return (
         <main className="pt-6 text-center">
-          <Eyebrow tone="gold" className="justify-center">{card.enemy} · Mission complete</Eyebrow>
-          <Headline className="mt-1 text-center">Card earned</Headline>
-          <CardReveal card={card} />
-          <p className="mb-5 text-[15px] text-ink-1">{successLine(def,justSaved)}</p>
-          <Button onClick={() => {
-            if (performance.now() - savedAt >= 500) router.push("/collection");
-          }}>View collection</Button>
-          <Link href="/missions" className="mt-2 inline-flex min-h-12 items-center text-gold-300">Back to my hand</Link>
-          {!isDemo() && done.size === 1 && <ReminderPrompt />}
+          <CardStrike card={card} recordId={justSaved.id} ally={allyFor(card, missions)}>
+            {rival && <p className="mb-3 text-[15px] text-gold-300">{card.title} slows the ring against {rival.enemy}.</p>}
+            <Link href={rival ? `/missions/${rival.number}` : more ? "/missions" : "/collection"}
+              className="bg-gold-gradient flex min-h-14 items-center justify-center rounded-xl font-semibold text-bg-0">
+              {rival ? `Face ${rival.enemy} →` : more ? "Next opponent" : "View collection"}
+            </Link>
+            {!isDemo() && done.size === 1 && <ReminderPrompt />}
+          </CardStrike>
           {fullPart && <div className="text-left"><PartRecap after={7} missions={missions} profile={profile}/></div>}
         </main>
       );
@@ -447,7 +450,10 @@ function MissionDetailInner({
           </div>
           <div className="my-2 flex items-center gap-4">
             <div className="w-[29%] shrink-0"><CollectibleCard card={card} small /></div>
-            <Headline level={2}>{def.title}</Headline>
+            <div>
+              <Headline level={2}>{card.enemy}</Headline>
+              <p className="mt-1 font-serif text-lg leading-tight text-gold-300 italic">“{card.taunt}”</p>
+            </div>
           </div>
         </>
       ) : intro}
@@ -460,6 +466,7 @@ function MissionDetailInner({
       {card && !mode && (
         <Disclosure className="mt-4" label="About this Mission">
           <p className="text-base text-ink-1">{def.idea}</p>
+          <p className="mt-2 text-base">{def.doneWhen}</p>
           {def.youtubeId && <MissionVideo youtubeId={def.youtubeId} title={def.title} missionNumber={def.number} label="Watch Antonio explain this first" />}
         </Disclosure>
       )}

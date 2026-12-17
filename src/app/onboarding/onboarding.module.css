@@ -1,0 +1,16 @@
+.welcome { margin:auto 0; padding: clamp(14px,3vh,38px) 0 calc(20px + env(safe-area-inset-bottom)); text-align:center; }
+.deal {
+  display:grid;
+  place-items:center;
+  margin:0 -10px;
+  padding:clamp(16px,3.6vh,34px) 0 clamp(26px,5vh,44px);
+  background:radial-gradient(ellipse closest-side, #d3954540, transparent);
+}
+.deal > div {width:min(37%, 18vh); grid-area:1 / 1; animation:deal .7s cubic-bezier(.18,.8,.21,1.13) backwards}
+.deal > div:first-child {transform:translate(-65%, 6%) rotate(-14deg) scale(.93)}
+.deal > div:nth-child(2) {z-index:1;animation-delay:.09s}
+.deal > div:last-child {transform:translate(65%, 6%) rotate(14deg) scale(.93);animation-delay:.15s}
+@keyframes deal {from {transform:translateY(15%) scale(.72) rotate(-5deg);opacity:0}}
+.name {display:block; width:100%; margin-top:6px; padding:14px 16px; font-size:17px; color:var(--ink-0); border:1px solid #ffffff38; border-radius:14px; background:#121722}
+.name:focus {outline:1px solid var(--gold-300)}
+@media (prefers-reduced-motion:reduce) {.deal > div {animation:none}}

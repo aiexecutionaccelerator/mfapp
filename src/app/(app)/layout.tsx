@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { isDemo } from "@/lib/env";
+import Spinner from "@/components/ui/Spinner";
 import BuyRow from "@/components/BuyRow";
 import TabBar from "@/components/TabBar";
 import { useAppData } from "@/lib/data/store";
@@ -14,7 +14,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const { profile, error } = useAppData();
 
   useEffect(() => {
-    if (!isDemo() && profile && !profile.onboarding_completed) router.replace("/onboarding");
+    if (profile && !profile.onboarding_completed) router.replace("/onboarding");
   }, [profile, router]);
 
   useEffect(() => {
@@ -22,6 +22,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     // a timeout) leaves him where he is; screens offer a retry.
     if (error instanceof SignedOutError) router.replace("/welcome");
   }, [error, router]);
+
+  if (!error && !profile?.onboarding_completed) {
+    return <main className="grid flex-1 place-items-center"><Spinner /></main>;
+  }
 
   return (
     <>

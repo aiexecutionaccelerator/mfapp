@@ -57,8 +57,8 @@ export default function Hand({ done, removed, drafts, owns, showCourse }: {
         </section>
       ) : (
         <>
-          <h1 className={styles.heading}>{hand.length > 1 ? "Choose your card" : "Last card"}</h1>
-          <p className="text-center text-[14px] text-ink-1">Finish the mission to keep the card.</p>
+          <h1 className={styles.heading}>{hand.length > 1 ? "Pick your opponent" : "Last opponent"}</h1>
+          <p key={current.number} className={styles.taunt}>“{current.taunt}”</p>
           <div className={styles.fan}
             onTouchStart={e => { touch.current = e.touches[0].clientX; }}
             onTouchCancel={() => { touch.current = null; }}
@@ -90,7 +90,7 @@ export default function Hand({ done, removed, drafts, owns, showCourse }: {
           </div>}
           <div aria-live="polite" className="mt-4">
             <Link href={`/missions/${current.number}`} className={styles.primary}>
-              {drafts.has(current.number) ? "Resume mission" : "Play this card"} <ArrowRight size={19}/>
+              {drafts.has(current.number) ? "Resume mission" : `Take on ${current.enemy}`} <ArrowRight size={19}/>
             </Link>
           </div>
         </>
