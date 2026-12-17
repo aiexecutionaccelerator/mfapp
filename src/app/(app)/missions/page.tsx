@@ -133,8 +133,7 @@ export default function MissionListPage() {
   const drafted = new Set((drafts ?? []).map((d) => d.mission_number));
   const owns = hasSet(profile);
   if (!course) {
-    const removed = new Set(missions.flatMap(m => m.removed_at && m.mission_number ? [m.mission_number] : []));
-    return <Hand done={completed} removed={removed} drafts={drafted} owns={owns}
+    return <Hand missions={missions} drafts={drafted} owns={owns}
       showCourse={() => { setCourse(true); window.scrollTo(0, 0); }} />;
   }
   const continueNumber = nextMissionNumber(missions, { hasSet: owns });

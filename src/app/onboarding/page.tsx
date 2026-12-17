@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import CollectibleCard from "@/components/game/CollectibleCard";
 import Wordmark from "@/components/Wordmark";
-import { dealHand } from "@/content/cards";
+import { openingHand } from "@/content/cards";
 import styles from "./onboarding.module.css";
 
 import Headline from "@/components/ui/Headline";
@@ -13,7 +13,6 @@ import { useToast } from "@/components/ui/Toast";
 import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 
-const openingHand = dealHand(new Set(), false, new Set());
 const NAME_KEY = "mission.onboardingName";
 
 /**
@@ -90,7 +89,7 @@ export default function OnboardingPage() {
       </div>
       <Headline>Welcome</Headline>
       <p className="mt-2 text-[16px] leading-snug text-ink-1">
-        Choose a mission, do it in real life, and collect your card.
+        Pick Honor, Courage or Commitment. Complete one mission a day to collect cards and build a streak.
       </p>
       <label className="mt-5 block text-left text-sm text-ink-1">
         Your name

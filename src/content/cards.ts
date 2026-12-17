@@ -1,5 +1,4 @@
 import type { Mission } from "@/lib/data/types";
-import { TRIGGER_ORDER } from "@/content/triggers";
 import type { Rarity } from "@/lib/game";
 import { getMissionDef } from "@/content/missions";
 
@@ -39,7 +38,7 @@ export const CARDS = [
 export type Card = (typeof CARDS)[number];
 export const cardFor = (n: number) => CARDS.find((card) => card.number === n);
 
-const dealOrder = [5, 6, 7, 2, 3, 4, 1];
+export const openingHand = [5, 6, 7].map(n => cardFor(n)!);
 
 // Most recent victory in the same suit joins the next fight. A replay
 // cannot be its own ally, and removed entries don't grant a bonus.
@@ -49,22 +48,4 @@ export function allyFor(card: Card, records: readonly Mission[]) {
     && m.mission_number !== card.number && cardFor(m.mission_number)?.mission.recommendedTrigger === suit);
   matches.sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
   return cardFor(matches[0]?.mission_number ?? 0);
-}
-
-// Start with a concrete action for each scent. Refill that spot with the
-// corresponding code card. The bottle setup is playable once the set arrives.
-export function dealHand(done: Set<number>, owns: boolean, drafts: Set<number>) {
-  const playable = dealOrder
-    .filter((n) => !done.has(n) && (n !== 1 || owns))
-    .map((n) => cardFor(n)!)
-    .sort((a,b) => Number(drafts.has(b.number)) - Number(drafts.has(a.number)));
-  const hand = playable.filter((c, i) => playable.findIndex(
-    (other) => other.mission.recommendedTrigger === c.mission.recommendedTrigger,
-  ) === i);
-  for (const c of playable) {
-    if (hand.length >= 3) break;
-    if (!hand.includes(c)) hand.push(c);
-  }
-  return hand.sort((a, b) => TRIGGER_ORDER.indexOf(a.mission.recommendedTrigger)
-    - TRIGGER_ORDER.indexOf(b.mission.recommendedTrigger));
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RotateCcw, Crosshair } from "lucide-react";
 import { CARDS, type Card } from "@/content/cards";
+import { TRIGGERS } from "@/content/triggers";
 import CollectibleCard from "./CollectibleCard";
 import { awardFoil, useFoil } from "./foil";
 import { startStrike, type Hit } from "./strikeEffect";
@@ -96,7 +97,7 @@ export default function CardStrike({card, recordId, ally, collected, archive = f
     <section className={styles.arena} data-phase={phase}>
       {!archive ? (
         <div className={styles.top} aria-live="polite">
-          <p className={styles.kicker}>Mission complete</p>
+          <p className={styles.kicker}>{TRIGGERS[card.mission.recommendedTrigger].provedWith} · Mission complete</p>
           <h1>You earned {card.title}</h1>
           <p>{collected} of {CARDS.length} cards collected</p>
         </div>

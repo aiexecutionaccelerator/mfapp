@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { CARDS, cardFor } from "@/content/cards";
+import FirstSet from "@/components/game/FirstSet";
 import CardStrike from "@/components/game/CardStrike";
 import CollectibleCard from "@/components/game/CollectibleCard";
 import MissionTrack from "@/components/MissionTrack";
@@ -156,18 +157,17 @@ function MissionDetailInner({
     const allDone = done.size >= MISSION_COUNT;
     if (card) {
       const fullPart = CARDS.every(c => done.has(c.number));
-      const unavailable = new Set([...done, ...missions.flatMap(m => m.removed_at && m.mission_number ? [m.mission_number] : [])]);
-      const more = CARDS.some(c => !unavailable.has(c.number) && (c.number !== 1 || hasSet(profile)));
       return (
         <main className="pt-6 text-center">
           <CardStrike card={card} recordId={justSaved.id} collected={CARDS.filter(c => done.has(c.number)).length}>
+            <FirstSet done={done} />
             <Link href="/collection"
-              className="bg-gold-gradient flex min-h-14 items-center justify-center rounded-xl font-semibold text-bg-0">
+              className="bg-gold-gradient mt-4 flex min-h-14 items-center justify-center rounded-xl font-semibold text-bg-0">
               View my collection
             </Link>
-            {more && <Link href="/missions" className="mt-2 inline-flex min-h-12 items-center text-gold-300">
-              Choose another mission
-            </Link>}
+            <Link href="/missions" className="mt-2 inline-flex min-h-12 items-center text-gold-300">
+              Back to today’s missions
+            </Link>
           </CardStrike>
           {fullPart && <div className="text-left"><PartRecap after={7} missions={missions} profile={profile}/></div>}
         </main>

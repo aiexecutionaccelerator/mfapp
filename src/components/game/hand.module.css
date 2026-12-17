@@ -3,7 +3,8 @@
   font: 400 clamp(35px,5.8dvh,48px)/1.06 var(--font-display),sans-serif;
   text-transform:uppercase; letter-spacing:.025em; margin-top:clamp(8px,2dvh,22px);
 }
-.hint {margin-top:6px;color:var(--ink-1);font-size:16px}
+.hint {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px;color:var(--ink-1);font-size:15px}
+.streak {display:inline-flex;align-items:center;gap:4px;color:var(--gold-300);font-weight:600}
 .choices {
   display:grid;
   margin-top:clamp(15px,3dvh,28px);
@@ -23,15 +24,21 @@
   box-shadow:inset 0 1px #ffffff0c,0 8px 24px #0004;
   transition: transform 150ms, border-color 150ms;
 }
-.choice[data-tone=magic] {--tone:48 172 122}
-.choice[data-tone=rare] {--tone:73 118 225}
-.choice[data-tone=unique] {--tone:202 122 49}
+.choice[data-tone=honor] {--tone:48 172 122}
+.choice[data-tone=courage] {--tone:73 118 225}
+.choice[data-tone=commitment] {--tone:202 122 49}
+.choice[data-won=true] {
+  border-color:#dcbb746b;
+  background:radial-gradient(ellipse at 10% 60%,#ab792e4a,transparent 68%),linear-gradient(112deg,#211e1c,#11141b);
+}
+.choice[data-won=true] .art {transform:rotate(0);filter:drop-shadow(0 0 11px #dda44150)}
+.choice[data-won=true] strong {color:var(--gold-300)}
 .choice:is(:hover,:focus-visible) {border-color:var(--gold-300)}
 .choice:active {transform:scale(.97)}
 .art {transform:rotate(-4deg); transition:transform .23s ease-out}
 .choice:is(:hover,:focus-visible) .art {transform:translateY(-4px) rotate(0deg) scale(1.04)}
 .copy {display:grid;gap:6px;text-align:left}
-.suit {text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#edd19a;font-weight:600}
+.suit {text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#edd19a;font-weight:600}
 .copy strong {font-size:clamp(17px,5.1vw,21px);font-weight:650;letter-spacing:-.03em;line-height:1.14;text-wrap:balance}
 .detail {font-size:clamp(13px,3.6vw,15px);line-height:1.38;color:#d4d1ca}
 .more {display:flex;justify-content:space-evenly;gap:10px;margin-top:12px}

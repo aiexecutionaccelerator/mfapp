@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ScrollText } from "lucide-react";
+import FirstSet from "@/components/game/FirstSet";
 import CollectibleCard from "@/components/game/CollectibleCard";
 import Headline from "@/components/ui/Headline";
 import Spinner from "@/components/ui/Spinner";
@@ -9,7 +10,8 @@ import { useFoil } from "@/components/game/foil";
 import { CARDS, type Card } from "@/content/cards";
 import { useAppData } from "@/lib/data/store";
 import { isLive, recordFor } from "@/lib/curriculum";
-import { hasSet } from "@/lib/stats";
+import { TRIGGERS } from "@/content/triggers";
+import { completedMissionNumbers, hasSet } from "@/lib/stats";
 
 function AlbumCard({ card, recordId, label }: {card: Card; recordId?: string; label: string}) {
   const foil = useFoil(recordId);
@@ -17,7 +19,7 @@ function AlbumCard({ card, recordId, label }: {card: Card; recordId?: string; la
     <>
       <CollectibleCard card={card} won={!!recordId} small foil={foil} />
       <span className={`mt-2 block text-[13px] ${recordId ? "text-gold-300" : "text-ink-1"}`}>
-        {foil ? "✦ Shiny" : label}
+        {recordId && `${TRIGGERS[card.mission.recommendedTrigger].provedWith} · `}{foil ? "✦ Shiny" : label}
       </span>
     </>
   );
@@ -37,7 +39,9 @@ export default function Collection() {
         <Headline>Collection</Headline>
         <Link href="/log" className="flex min-h-11 items-center gap-1 text-sm text-gold-300"><ScrollText size={16}/>My entries</Link>
       </div>
-      <p className="mt-2 text-[15px] text-ink-1">{collection.some(c => c.record) ? "Tap an earned card to see what you did." : "Choose a mission below to earn your first card."}</p>
+      <div className="mt-4 rounded-2xl border border-gold-300/25 bg-gold-300/5 px-2 py-4">
+        <FirstSet done={completedMissionNumbers(missions)} />
+      </div>
       <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
         {collection.map(({ card, record, removed }) => {
           const needsSet = card.number === 1 && !hasSet(profile) && !record && !removed;
