@@ -57,13 +57,23 @@ export function completedMissionNumbers(missions: Mission[]): Set<number> {
 }
 
 /** The lowest-numbered structured Mission with no proof yet, or null at 30/30. */
-export function nextMissionNumber(missions: Mission[]): number | null {
+export function nextMissionNumber(
+  missions: Mission[],
+  { hasSet = true }: { hasSet?: boolean } = {},
+): number | null {
   const done = completedMissionNumbers(missions);
-  for (let n = 1; n <= MISSION_COUNT; n += 1) {
+  // Mission 1 (the shrine) needs the bottles. Without the set he starts at
+  // Mission 2, which needs nothing, and the shrine waits (17 Dec: 34 of 37
+  // signups without a set never completed a Mission).
+  for (let n = hasSet ? 1 : 2; n <= MISSION_COUNT; n += 1) {
     if (!done.has(n)) return n;
   }
-  return null;
+  return done.has(1) ? null : 1;
 }
+
+/** He has told us his set is here (onboarding, home or Settings). */
+export const hasSet = (profile: { set_status: string }): boolean =>
+  profile.set_status === "arrived";
 
 /** 1-based index of this Proof among completed Proofs of the same trigger. */
 export function proofNumberFor(missions: Mission[], mission: Mission): number {

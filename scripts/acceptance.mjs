@@ -84,8 +84,10 @@ async function reset(records = [], { identity = null, drafts = [] } = {}) {
       localStorage.clear();
       localStorage.setItem(
         "mission.profile",
-        JSON.stringify({ display_name: "Test", onboarding_completed: true, identity_statement: identity }),
+        JSON.stringify({ display_name: "Test", onboarding_completed: true, identity_statement: identity, set_status: "arrived" }),
       );
+      // The usage notice sits over the bottom of the screen: answered, so it stays out of the way.
+      localStorage.setItem("mf.usage.consent", "rejected");
       localStorage.setItem("mission.missions", JSON.stringify(records));
       localStorage.setItem("mission.drafts", JSON.stringify(drafts));
     },
@@ -637,6 +639,65 @@ await scenario("P01", "Progress: one figure that matches the Log's Missions; sce
   for (const gone of ["REAL-WORLD ACTIONS", "Missions Completed", "Reflections, code and plans count"])
     assert((await page.getByText(gone, { exact: false }).count()) === 0, `"${gone}" is still on Progress`);
   assert((await page.getByText(/\b10\s*\/\s*30\b/).count()) === 0, "10/30 appears again on Progress");
+});
+
+await scenario("S01", "no set yet: the first Mission is 2, the shrine waits; MY SET IS HERE makes Mission 1 next", async () => {
+  await reset([]);
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem("mission.profile"));
+    localStorage.setItem("mission.profile", JSON.stringify({ ...p, set_status: "none" }));
+  });
+  await page.goto(`${BASE}/missions`);
+  await page.getByText("NEXT · MISSION 2").waitFor();
+  await page.getByText("You can start today without your set.", { exact: false }).waitFor();
+  await button("MY SET IS HERE").click();
+  await page.getByText("NEXT · MISSION 1").waitFor();
+  assert((await page.getByText("You can start today without your set.", { exact: false }).count()) === 0, "the no-set card stayed");
+});
+
+await scenario("S02", "the first finished Mission offers the daily reminder; one tap turns it on; the second doesn't ask", async () => {
+  await reset([]);
+  await open(1);
+  await field().fill("I set my bottles on the shelf by my watch.");
+  await confirmBox().check();
+  await button("RECORD · COMPLETE MISSION 1").click();
+  await page.getByText("Want a daily reminder?").waitFor();
+  await button("REMIND ME DAILY").click();
+  await page.getByText(/Daily reminder is on\.|One more step/).waitFor();
+  const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("mission.profile")));
+  assert(profile.notifications_enabled === true, "reminders weren't turned on");
+  await reset([record(1)]);
+  await open(2);
+  await page.getByRole("button", { name: "Doing what I say I will do and telling the truth, even when it costs me." }).click();
+  await button("SAVE TO MY CODE").click();
+  await page.getByText("Your Personal Code is taking shape.").waitFor();
+  assert((await page.getByText("Want a daily reminder?").count()) === 0, "the reminder was offered again");
+});
+
+await scenario("T01", "usage data: nothing recorded until accepted; reject hides the notice; accepted samples screen, section, taps and scrolling, never typed text", async () => {
+  await reset([]);
+  await page.evaluate(() => localStorage.removeItem("mf.usage.consent"));
+  await page.goto(`${BASE}/missions/5`);
+  const notice = page.getByRole("dialog", { name: "Usage data" });
+  await notice.waitFor();
+  await notice.getByRole("button", { name: "REJECT" }).click();
+  await notice.waitFor({ state: "detached" });
+  assert((await page.evaluate(() => localStorage.getItem("mf.usage.consent"))) === "rejected", "reject wasn't saved");
+  await page.evaluate(() => { localStorage.removeItem("mf.usage.consent"); sessionStorage.removeItem("mf.usage.last"); });
+  await page.reload();
+  await notice.getByRole("button", { name: "ACCEPT" }).click();
+  await page.getByRole("radio", { name: "honor" }).click();
+  await field().fill("my private words");
+  await page.mouse.wheel(0, 600);
+  await page.waitForFunction(() => sessionStorage.getItem("mf.usage.last"), null, { timeout: 45000 });
+  const raw = await page.evaluate(() => sessionStorage.getItem("mf.usage.last"));
+  const batch = JSON.parse(raw);
+  assert(batch.length === 3 && batch[0].p === "/missions/5", `unexpected batch: ${raw.slice(0, 200)}`);
+  assert(batch.some((x) => x.c.includes("honor")), "the tap wasn't recorded");
+  assert(batch.some((x) => x.sd > 0 && x.ym > 0), "scrolling wasn't recorded");
+  assert(batch.some((x) => x.s), "no section was recorded");
+  assert(!raw.includes("private words"), "typed text was recorded");
+  assert(raw.length < 1900, `batch is ${raw.length} bytes, over the 2 KB limit`);
 });
 
 await browser.close();

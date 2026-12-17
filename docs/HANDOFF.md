@@ -48,6 +48,23 @@ Spec: `docs/specs/curriculum-v2-summary.md` (full text alongside). Review
 report: `docs/specs/review-report.md`. Results: `docs/specs/acceptance-results.md`.
 Where this section and older notes below disagree, this section wins.
 
+**First-session fixes and usage data (17 Dec 2026, v3.7.0, on staging):**
+52 of 62 signups never completed a Mission, 34 of the 37 without a set.
+- Onboarding ends on "Do you have your set?" and goes straight into a
+  Mission: 1 with the set, 2 without. `nextMissionNumber(…, { hasSet })`
+  skips the shrine until `set_status` is "arrived"; home has MY SET IS HERE.
+  (This reverses the 23 Nov "land on the home screen first".)
+- `ReminderPrompt` on the first success screen subscribes THIS PHONE.
+  `notifications_enabled` defaults to true but a phone only gets pushes once
+  subscribed, which used to need off-then-on in Settings; Settings now
+  subscribes on the first tap too.
+- `lib/usage.ts`: after the accept/reject notice (`UsageTracker`, mounted in
+  AppShell), a sample every 10 s (screen, section, active seconds, scroll
+  depth/distance/reversals, taps and their short labels, key count, mouse
+  travel and positions), three per `usage` event in `analytics_events` (300
+  events/hour, 2 KB each). Never typed text. Settings → Usage data changes
+  the choice; the privacy page describes it. No migration.
+
 **Staging:** the `staging` branch deploys to
 https://staging--missionfragrances.netlify.app (Netlify branch deploys). The
 copy review from Antonio's sheet (25 Nov) is there first; merge to `main`

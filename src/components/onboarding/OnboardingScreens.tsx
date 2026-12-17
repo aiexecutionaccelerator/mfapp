@@ -37,8 +37,9 @@ export default function OnboardingScreens({
   replay?: boolean;
   onBack: () => void;
   onNext: () => void;
-  /** Real onboarding only: into Mission 1. */
-  onStart?: () => void;
+  /** Real onboarding only: straight into his first Mission. With his set
+   *  that's Mission 1 (the shrine); without it, Mission 2. */
+  onStart?: (hasSet: boolean) => void;
   /** Replay only: close the final screen. */
   onDone?: () => void;
   pending?: boolean;
@@ -151,9 +152,15 @@ export default function OnboardingScreens({
             {replay ? (
               <Button onClick={onDone}>GOT IT</Button>
             ) : (
-              <Button loading={pending} onClick={onStart}>
-                SEE YOUR 30 MISSIONS
-              </Button>
+              <>
+                <p className="mb-3 text-center text-[15px] text-ink-1">Do you have your set?</p>
+                <Button loading={pending} onClick={() => onStart?.(true)}>
+                  YES, START MISSION 1
+                </Button>
+                <Button variant="secondary" disabled={pending} onClick={() => onStart?.(false)}>
+                  NOT YET, START WITHOUT IT
+                </Button>
+              </>
             )}
           </BottomActions>
         </div>

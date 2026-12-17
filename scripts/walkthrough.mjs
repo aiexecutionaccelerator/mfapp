@@ -24,6 +24,10 @@ const browser = await chromium.launch(
 );
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.setDefaultTimeout(15000);
+// The usage notice sits over the bottom of the screen: answered, so it stays out of the shots.
+await page.addInitScript(() => {
+  if (!localStorage.getItem("mf.usage.consent")) localStorage.setItem("mf.usage.consent", "rejected");
+});
 
 let step = 0;
 // Full-page captures re-lay-out fixed elements, so anything modal (a sheet)
@@ -101,13 +105,12 @@ await page.getByText("You live by a moral code").waitFor();
 await page.getByText("You do your part again and again, even when it gets hard.").waitFor();
 await page.getByText("You have everything you need").waitFor();
 await shot("onboarding-3");
-await page.getByRole("button", { name: "SEE YOUR 30 MISSIONS" }).click();
+await page.getByText("Do you have your set?").waitFor();
+await page.getByRole("button", { name: "NOT YET, START WITHOUT IT" }).waitFor();
+await page.getByRole("button", { name: "YES, START MISSION 1" }).click();
 
-// D — Mission 1 (revision 2.3): onboarding lands on the 30-Day Mission home
-// first; Mission 1 is the shrine, on Courage, with the idea and video first
-await page.waitForURL("**/missions");
-await page.getByText("YOUR 30-DAY MISSION").first().waitFor();
-await page.getByText("Build Your Shrine").first().click();
+// D — Mission 1: onboarding goes straight into his first Mission (17 Dec).
+// With his set that's the shrine, on Courage, with the idea and video first
 await page.waitForURL("**/missions/1");
 await page.getByText("Build Your Shrine").first().waitFor();
 await page.getByText("KNOW YOUR CODE · MISSION 1").waitFor();

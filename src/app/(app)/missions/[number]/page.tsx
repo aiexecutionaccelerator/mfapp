@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import MissionTrack from "@/components/MissionTrack";
 import NavAction from "@/components/NavAction";
+import ReminderPrompt from "@/components/ReminderPrompt";
 import CompletionMedal from "@/components/motion/CompletionMedal";
 import { ContextPanels } from "@/components/mission/ContextPanels";
 import PartRecap, { RECAP_AFTER } from "@/components/mission/PartRecap";
@@ -36,6 +37,7 @@ import type { Mission } from "@/lib/data/types";
 import {
   MISSION_COUNT,
   completedMissionNumbers,
+  hasSet,
   nextMissionNumber,
 } from "@/lib/stats";
 import { formatDate, formatDay } from "@/lib/utils";
@@ -136,7 +138,7 @@ function MissionDetailInner({
   const live = record && isLive(record) ? record : null;
   const removed = record?.status === "completed" && record.removed_at ? record : null;
   const draft = drafts.find((d) => d.mission_number === def.number) ?? null;
-  const next = nextMissionNumber(missions);
+  const next = nextMissionNumber(missions, { hasSet: hasSet(profile) });
 
   /* ---------- just saved ---------- */
 
@@ -172,6 +174,8 @@ function MissionDetailInner({
           </div>
           <MissionTrack className="mt-2" completed={done} next={next} fresh={def.number} />
         </div>
+        {/* His first finished Mission is the moment to offer the reminder. */}
+        {done.size === 1 && <ReminderPrompt />}
         {RECAP_AFTER.has(def.number) && (
           <PartRecap after={def.number} missions={missions} profile={profile} />
         )}

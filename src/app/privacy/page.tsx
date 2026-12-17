@@ -73,6 +73,18 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="Usage data">
+        <p>
+          If you accept the notice in the App, we record how the App is used:
+          which screens and sections you view and for how long, what you tap,
+          how you scroll and, with a mouse, where the cursor moves. We never
+          record what you type. It is stored with your account in our own
+          database, is used only to improve the App, and is not shared or
+          sold. You can turn it off at any time in Settings, under Usage
+          data. If you reject the notice, none of this is recorded.
+        </p>
+      </Section>
+
       <Section title="Where it is stored and who sees it">
         <p>
           App data is stored with Supabase, our database and authentication

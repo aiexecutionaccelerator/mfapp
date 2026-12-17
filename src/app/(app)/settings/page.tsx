@@ -18,6 +18,7 @@ import pkg from "../../../../package.json";
 import { getMissionDef } from "@/content/missions";
 import { ConflictError, ValidationError } from "@/lib/data/types";
 import { PRODUCT } from "@/content/product";
+import UsageSetting from "@/components/usage/UsageSetting";
 import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 import {
@@ -156,7 +157,11 @@ export default function SettingsPage() {
   async function toggleNotifications() {
     if (!profile) return;
 
-    if (profile.notifications_enabled) {
+    // The setting defaults to on, but a phone only gets reminders once it
+    // has subscribed. On with no subscription: the tap subscribes this
+    // phone; it doesn't switch reminders off (17 Dec).
+    const needsThisPhone = support === "supported" && !pushOn;
+    if (profile.notifications_enabled && !needsThisPhone) {
       await unsubscribeFromPush().catch(() => {});
       setPushOn(false);
       await saveNotifications(false);
@@ -281,7 +286,9 @@ export default function SettingsPage() {
       ? "Add to Home Screen to enable notifications on iPhone"
       : profile.notifications_enabled && pushOn
         ? "Device notifications on"
-        : "In-app reminders only";
+        : support === "supported" && profile.notifications_enabled
+          ? "Not on for this phone yet. Tap the switch to allow notifications."
+          : "In-app reminders only";
 
   return (
     <main className="pt-4">
@@ -402,6 +409,10 @@ export default function SettingsPage() {
             <LinkRow label="Save as an app on your phone" onClick={open} />
           )}
         />
+      </Group>
+
+      <Group title="Usage data">
+        <UsageSetting />
       </Group>
 
       <Group title="Legal & support">

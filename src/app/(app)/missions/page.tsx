@@ -15,12 +15,13 @@ import Wordmark from "@/components/Wordmark";
 import { MISSIONS, STAGES, type MissionDef } from "@/content/missions";
 import { TRIGGERS } from "@/content/triggers";
 import { track } from "@/lib/analytics";
-import { useAppData } from "@/lib/data/store";
+import { store, useAppData } from "@/lib/data/store";
 import { computeGame } from "@/lib/game";
 import {
   MISSION_COUNT,
   completedMissionNumbers,
   computeStats,
+  hasSet,
   nextMissionNumber,
 } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,15 @@ export default function MissionListPage() {
 
   const [showAll, setShowAll] = useState(false);
 
+  async function markSetHere() {
+    try {
+      await store.updateProfile({ set_status: "arrived" });
+      track("set_marked_arrived");
+    } catch {
+      showToast("Couldn't save that. Please try again.");
+    }
+  }
+
   useEffect(() => {
     track("mission_list_opened");
   }, []);
@@ -119,7 +129,8 @@ export default function MissionListPage() {
   const stats = computeStats(missions);
   const completed = completedMissionNumbers(missions);
   const drafted = new Set((drafts ?? []).map((d) => d.mission_number));
-  const continueNumber = nextMissionNumber(missions);
+  const owns = hasSet(profile);
+  const continueNumber = nextMissionNumber(missions, { hasSet: owns });
   const continueMission = MISSIONS.find((m) => m.number === continueNumber);
 
   // The next Mission, then the two after it — the page opens short.
@@ -155,10 +166,22 @@ export default function MissionListPage() {
         One Mission a day for 30 days.
       </p>
 
-      {profile.set_status === "ordered" && (
-        <p className="mt-4 text-[15px] leading-snug text-gold-300">
-          Your set is on the way. Start when it gets here.
-        </p>
+      {/* No set yet: start now with Mission 2; the shrine waits for the
+          bottles. One tap when they arrive. (This used to say "Start when it
+          gets here", which told people to wait.) */}
+      {!owns && !completed.has(1) && (
+        <div className="glass mt-5 rounded-[14px] px-4 py-4">
+          <p className="text-[15px] leading-snug text-ink-0">
+            You can start today without your set. Mission 1 is for when it arrives.
+          </p>
+          <button
+            type="button"
+            onClick={() => void markSetHere()}
+            className="press mt-3 min-h-11 text-[14px] font-semibold tracking-[0.08em] text-gold-300"
+          >
+            MY SET IS HERE
+          </button>
+        </div>
       )}
 
       {!continueMission && (

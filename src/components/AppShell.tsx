@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import DemoBanner from "@/components/DemoBanner";
+import UsageTracker from "@/components/usage/UsageTracker";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import { isDemo } from "@/lib/env";
 
@@ -17,6 +18,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </>
         )}
         {children}
+        <UsageTracker />
       </div>
     </div>
   );

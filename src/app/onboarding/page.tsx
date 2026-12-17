@@ -110,23 +110,28 @@ export default function OnboardingPage() {
     }
   }
 
-  /** To the 30-Day Mission home first, so he sees the whole course before
-   *  Mission 1 (Antonio, 23 Nov: "then I know what's going on"). */
-  async function finish() {
+  /** Straight into a Mission he can do right now (17 Dec: 52 of 62 signups
+   *  never completed one). With his set that's Mission 1, the shrine;
+   *  without it, Mission 2, which needs no bottles. The Missions home is one
+   *  tap back. (Before, 23 Nov, this went to the home screen first.) */
+  async function finish(hasSet: boolean) {
     finishing.current = true;
     setPending(true);
     try {
-      await store.updateProfile({ onboarding_completed: true });
+      await store.updateProfile(
+        hasSet ? { onboarding_completed: true, set_status: "arrived" } : { onboarding_completed: true },
+      );
+      track("set_status_selected", { setStatus: hasSet ? "arrived" : "none", via: "onboarding" });
       window.sessionStorage.removeItem(STEP_KEY);
       window.sessionStorage.removeItem(NAME_KEY);
       window.sessionStorage.removeItem(IDENTITY_KEY);
       track("onboarding_completed");
-      router.replace("/missions");
+      router.replace(hasSet ? "/missions/1" : "/missions/2");
     } catch {
       finishing.current = false;
       setPending(false);
       showToast("Couldn't save that. Please try again.", {
-        retry: () => void finish(),
+        retry: () => void finish(hasSet),
       });
     }
   }
@@ -187,7 +192,7 @@ export default function OnboardingPage() {
         pending={pending}
         onBack={() => setStep(step === 0 ? -1 : step - 1)}
         onNext={() => setStep(step + 1)}
-        onStart={() => void finish()}
+        onStart={(hasSet) => void finish(hasSet)}
       />
     </main>
   );
