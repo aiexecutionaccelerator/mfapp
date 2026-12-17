@@ -2,198 +2,120 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import OnboardingScreens from "@/components/onboarding/OnboardingScreens";
-import BottomActions from "@/components/ui/BottomActions";
 import Button from "@/components/ui/Button";
-import Eyebrow from "@/components/ui/Eyebrow";
 import Field from "@/components/ui/Field";
 import Headline from "@/components/ui/Headline";
 import { useToast } from "@/components/ui/Toast";
+import { STAR_STEPS } from "@/content/triggers";
 import { track } from "@/lib/analytics";
 import { store, useAppData } from "@/lib/data/store";
 
-/**
- * The box opens with this sentence already in it — real, editable text, not
- * grey placeholder a man can't use. He continues straight away or makes it
- * his own.
- */
-const IDENTITY_EXAMPLE = "Keeps his word, acts despite fear, and follows through.";
-
-const IDENTITY_MAX = 280;
-const STEP_KEY = "mission.onboardingStep";
 const NAME_KEY = "mission.onboardingName";
-const IDENTITY_KEY = "mission.onboardingIdentity";
-
-/** Survives an accidental refresh mid-onboarding. */
-function readStep(): number {
-  if (typeof window === "undefined") return -1;
-  const raw = window.sessionStorage.getItem(STEP_KEY);
-  const step = raw === null ? NaN : Number(raw);
-  return Number.isInteger(step) && step >= -1 && step <= 2 ? step : -1;
-}
 
 /**
- * Setup (name + identity statement), then the three How It Works screens,
- * ending in Mission 1. Completed once; replayable from Settings.
+ * One screen (17 Dec 2026): his name, the four steps in a line each, and
+ * "Do you have your set?", which takes him straight into a Mission he can do
+ * now: Mission 1 (the shrine) with his set, Mission 2 without it.
+ *
+ * It used to be a setup screen (name and identity sentence) and three How It
+ * Works screens before any Mission; 52 of 62 signups never completed one.
+ * The identity sentence is written in Mission 13 and editable in Settings;
+ * the full How It Works screens are still under Settings.
  */
 export default function OnboardingPage() {
   const router = useRouter();
   const { showToast } = useToast();
   const { profile } = useAppData();
 
-  // -1 = profile setup; 0–2 = the three How It Works screens.
-  const [step, setStepState] = useState(-1);
   const [name, setNameState] = useState("");
-  const [identity, setIdentityState] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<boolean | null>(null);
   const finishing = useRef(false);
 
-  // Restoring the saved step and typed drafts out of sessionStorage on mount
-  // is the "sync with an external system" case.
+  // A refresh must never lose what he typed.
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setStepState(readStep());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNameState(window.sessionStorage.getItem(NAME_KEY) ?? "");
-    // A saved draft wins; otherwise the box starts with the example in it.
-    setIdentityState(
-      window.sessionStorage.getItem(IDENTITY_KEY) ?? IDENTITY_EXAMPLE,
-    );
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  // Already onboarded? This page must never show again (belt to the store's
-  // stale-read suspenders) — except while finish() itself is redirecting.
+  // Already onboarded? This page must never show again, except while
+  // finish() itself is redirecting.
   useEffect(() => {
-    if (profile?.onboarding_completed && !finishing.current) {
-      router.replace("/missions");
-    }
+    if (profile?.onboarding_completed && !finishing.current) router.replace("/missions");
   }, [profile, router]);
-
-  function setStep(next: number) {
-    window.sessionStorage.setItem(STEP_KEY, String(next));
-    setStepState(next);
-  }
-
-  /** Every keystroke is kept — a bounce or refresh must never lose typing. */
-  function setName(next: string) {
-    window.sessionStorage.setItem(NAME_KEY, next);
-    setNameState(next);
-  }
-
-  function setIdentity(next: string) {
-    window.sessionStorage.setItem(IDENTITY_KEY, next);
-    setIdentityState(next);
-  }
 
   useEffect(() => {
     track("onboarding_started");
   }, []);
 
-  const nameReady = name.trim().length > 0;
-  const identityReady = identity.trim().length > 0;
+  function setName(next: string) {
+    window.sessionStorage.setItem(NAME_KEY, next);
+    setNameState(next);
+  }
 
-  async function saveSetup() {
-    setPending(true);
+  const ready = name.trim().length > 0;
+
+  async function finish(hasSet: boolean) {
+    if (!ready || finishing.current) return;
+    finishing.current = true;
+    setPending(hasSet);
     try {
       await store.updateProfile({
         display_name: name.trim(),
-        identity_statement: identity.trim(),
+        onboarding_completed: true,
+        ...(hasSet ? { set_status: "arrived" as const } : {}),
       });
       track("profile_setup_completed");
-      setStep(0);
-    } catch {
-      showToast("Couldn't save that. Please try again.", {
-        retry: () => void saveSetup(),
-      });
-    } finally {
-      setPending(false);
-    }
-  }
-
-  /** Straight into a Mission he can do right now (17 Dec: 52 of 62 signups
-   *  never completed one). With his set that's Mission 1, the shrine;
-   *  without it, Mission 2, which needs no bottles. The Missions home is one
-   *  tap back. (Before, 23 Nov, this went to the home screen first.) */
-  async function finish(hasSet: boolean) {
-    finishing.current = true;
-    setPending(true);
-    try {
-      await store.updateProfile(
-        hasSet ? { onboarding_completed: true, set_status: "arrived" } : { onboarding_completed: true },
-      );
       track("set_status_selected", { setStatus: hasSet ? "arrived" : "none", via: "onboarding" });
-      window.sessionStorage.removeItem(STEP_KEY);
-      window.sessionStorage.removeItem(NAME_KEY);
-      window.sessionStorage.removeItem(IDENTITY_KEY);
       track("onboarding_completed");
+      window.sessionStorage.removeItem(NAME_KEY);
       router.replace(hasSet ? "/missions/1" : "/missions/2");
     } catch {
       finishing.current = false;
-      setPending(false);
-      showToast("Couldn't save that. Please try again.", {
-        retry: () => void finish(hasSet),
-      });
+      setPending(null);
+      showToast("Couldn't save that. Please try again.", { retry: () => void finish(hasSet) });
     }
   }
 
-  if (step === -1) {
-    return (
-      <main className="flex flex-1 flex-col pt-2">
-        <div className="mt-6 flex flex-1 flex-col">
-          <Eyebrow>LET&apos;S SET YOU UP</Eyebrow>
-          <Headline className="mt-2">WELCOME TO YOUR MISSION</Headline>
-
-          <div className="mt-6">
-            <Field
-              label="Name"
-              value={name}
-              onChange={setName}
-              maxLength={60}
-              autoComplete="name"
-            />
-          </div>
-
-          <div className="mt-6">
-            <Field
-              label="Over the next 30 days, I am becoming a man who…"
-              value={identity}
-              onChange={setIdentity}
-              maxLength={IDENTITY_MAX}
-              multiline
-              rows={3}
-            />
-          </div>
-
-          {/* The sentence is already in the box, so there is nothing to offer
-              him a copy of — one line is all this needs. */}
-          <p className="mt-1 text-[13px] leading-snug text-ink-2">
-            Keep it or write your own. You can change it any time in
-            Settings.
-          </p>
-
-          <BottomActions className="mt-8">
-            <Button
-              loading={pending}
-              disabled={!nameReady || !identityReady}
-              onClick={() => void saveSetup()}
-            >
-              CONTINUE
-            </Button>
-          </BottomActions>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="flex flex-1 flex-col pt-2">
-      <OnboardingScreens
-        screen={step}
-        pending={pending}
-        onBack={() => setStep(step === 0 ? -1 : step - 1)}
-        onNext={() => setStep(step + 1)}
-        onStart={(hasSet) => void finish(hasSet)}
-      />
+    <main className="flex flex-1 flex-col pt-8 pb-10">
+      <Headline>WELCOME TO YOUR MISSION</Headline>
+
+      <div className="mt-6">
+        <Field label="Your name" value={name} onChange={setName} maxLength={60} autoComplete="name" />
+      </div>
+
+      <p className="eyebrow mt-8 text-gold-300">How it works</p>
+      <ol className="mt-3 space-y-2.5">
+        {STAR_STEPS.map((step) => (
+          <li key={step.letter} className="flex items-baseline gap-3">
+            <span aria-hidden className="font-display text-gold-gradient w-5 shrink-0 text-center text-[22px] leading-none">
+              {step.letter}
+            </span>
+            <span className="text-[16px] leading-snug text-ink-0">
+              <span className="sr-only">{step.name}: </span>
+              {step.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-auto pt-10">
+        <p className="mb-3 text-center text-[17px] text-ink-0">Do you have your set?</p>
+        <div className="space-y-2">
+          <Button loading={pending === true} disabled={!ready || pending !== null} onClick={() => void finish(true)}>
+            YES, START MISSION 1
+          </Button>
+          <Button
+            variant="secondary"
+            loading={pending === false}
+            disabled={!ready || pending !== null}
+            onClick={() => void finish(false)}
+          >
+            NOT YET, START WITHOUT IT
+          </Button>
+        </div>
+        {!ready && <p className="mt-3 text-center text-[13px] text-ink-2">Enter your name to start.</p>}
+      </div>
     </main>
   );
 }

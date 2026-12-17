@@ -64,50 +64,21 @@ await page.getByRole("button", { name: "GOT IT" }).click();
 await page.goto(`${BASE}/welcome`);
 await page.getByText("ENTER DEMO").click();
 
-// B — Profile setup. The identity box opens with real, editable text in it,
-// so CONTINUE is live the moment a name is typed.
-await page.getByText("LET'S SET YOU UP").waitFor();
-const identity = page.getByLabel(/I am becoming a man who/);
-if ((await identity.inputValue()) !== "Keeps his word, acts despite fear, and follows through.")
-  fail("the identity box did not open with the example in it");
-await page.getByText("you can change it any time in Settings").waitFor();
-await page.getByLabel("Name").fill("Antonio");
-if (await page.getByRole("button", { name: "CONTINUE" }).isDisabled())
-  fail("CONTINUE is still greyed out with the example in the box");
-// Nothing duplicates the sentence that is already in the box
-if ((await page.getByRole("button", { name: /Keeps his word/ }).count()) > 0)
-  fail("the example chip is still there under a filled box");
-await shot("profile-setup");
-await page.getByRole("button", { name: "CONTINUE" }).click();
-
-// C — How It Works: three screens, then straight into Mission 1 (the shrine)
-await page.getByText("MORE THAN COLOGNE").first().waitFor();
-await page.getByText("Spray before you act. Do the hard work. Log it.", { exact: false }).waitFor();
-await page.getByText("It becomes your signal to be the man you know yourself to be.").waitFor();
-if ((await page.getByText("twenty years").count()) > 0)
-  fail("the twenty-years line is back");
-await shot("onboarding-1");
-await page.getByRole("button", { name: "NEXT" }).click();
-// S.T.A.R. on its own screen, as four separate cards
-await page.getByText("HOW OLFACTORY CONDITIONING WORKS").first().waitFor();
-for (const step of ["Select", "Trigger", "Act", "Record"])
-  await page.getByText(step, { exact: true }).first().waitFor();
-// S is "Select your Scent Trigger", never "the core value"
-await page.getByText("Select your Scent Trigger.").first().waitFor();
-if ((await page.getByText(/core value you need/).count()) > 0)
-  fail("S still says 'core value'");
-await page.getByText("Repeat the practice. Let your scent remind you").first().waitFor();
-await page.getByText("Use the S.T.A.R. System to train your brain", { exact: false }).waitFor();
-await shot("onboarding-2-star");
-await page.getByRole("button", { name: "NEXT" }).click();
-await page.getByText("MEET YOUR SCENT TRIGGERS").waitFor();
-await page.getByText("You live by a moral code").waitFor();
-await page.getByText("You do your part again and again, even when it gets hard.").waitFor();
-await page.getByText("You have everything you need").waitFor();
-await shot("onboarding-3");
+// B — Onboarding is one screen (17 Dec): his name, the four steps, and
+// "Do you have your set?", which goes straight into a Mission.
+await page.getByText("WELCOME TO YOUR MISSION").first().waitFor();
+for (const gone of ["LET'S SET YOU UP", "MORE THAN COLOGNE", "MEET YOUR SCENT TRIGGERS"])
+  if ((await page.getByText(gone).count()) > 0) fail(`"${gone}" is still in onboarding`);
+if ((await page.getByLabel(/I am becoming a man who/).count()) > 0) fail("onboarding still asks for the identity sentence");
+await page.getByText("Select your Scent Trigger.").waitFor();
+await page.getByText("Spray your Scent Trigger.").waitFor();
 await page.getByText("Do you have your set?").waitFor();
+const startWith = page.getByRole("button", { name: "YES, START MISSION 1" });
+if (!(await startWith.isDisabled())) fail("the start buttons are live before a name is entered");
+await page.getByLabel("Your name").fill("Antonio");
 await page.getByRole("button", { name: "NOT YET, START WITHOUT IT" }).waitFor();
-await page.getByRole("button", { name: "YES, START MISSION 1" }).click();
+await shot("onboarding");
+await startWith.click();
 
 // D — Mission 1: onboarding goes straight into his first Mission (17 Dec).
 // With his set that's the shrine, on Courage, with the idea and video first

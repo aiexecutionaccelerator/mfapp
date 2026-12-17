@@ -13,8 +13,8 @@ import { TRIGGERS, TRIGGER_ORDER } from "@/content/triggers";
 export const ONBOARDING_SCREEN_COUNT = 3;
 
 /**
- * How It Works — three screens, shown once after profile setup and
- * replayable from Settings (which opens straight on the S.T.A.R. screen,
+ * How It Works — three screens under Settings. (Until 17 Dec they were also
+ * shown after sign-up; onboarding is one screen now.) Opened from Settings (which opens straight on the S.T.A.R. screen,
  * since a returning man needs the system, not the pitch).
  *
  * 0 More Than Cologne — what a Scent Trigger is. Short, video open.
@@ -28,21 +28,15 @@ export default function OnboardingScreens({
   replay = false,
   onBack,
   onNext,
-  onStart,
   onDone,
-  pending = false,
 }: {
   /** 0–2 */
   screen: number;
   replay?: boolean;
   onBack: () => void;
   onNext: () => void;
-  /** Real onboarding only: straight into his first Mission. With his set
-   *  that's Mission 1 (the shrine); without it, Mission 2. */
-  onStart?: (hasSet: boolean) => void;
-  /** Replay only: close the final screen. */
+  /** Close the final screen. */
   onDone?: () => void;
-  pending?: boolean;
 }) {
   return (
     <div className="flex flex-1 flex-col">
@@ -149,19 +143,7 @@ export default function OnboardingScreens({
           </p>
 
           <BottomActions className="mt-5">
-            {replay ? (
-              <Button onClick={onDone}>GOT IT</Button>
-            ) : (
-              <>
-                <p className="mb-3 text-center text-[15px] text-ink-1">Do you have your set?</p>
-                <Button loading={pending} onClick={() => onStart?.(true)}>
-                  YES, START MISSION 1
-                </Button>
-                <Button variant="secondary" disabled={pending} onClick={() => onStart?.(false)}>
-                  NOT YET, START WITHOUT IT
-                </Button>
-              </>
-            )}
+            <Button onClick={onDone}>GOT IT</Button>
           </BottomActions>
         </div>
       )}

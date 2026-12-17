@@ -50,7 +50,10 @@ Where this section and older notes below disagree, this section wins.
 
 **First-session fixes and usage data (17 Dec 2026, v3.7.0, on staging):**
 52 of 62 signups never completed a Mission, 34 of the 37 without a set.
-- Onboarding ends on "Do you have your set?" and goes straight into a
+- Onboarding is ONE screen (`app/onboarding/page.tsx`): name, the four
+  S.T.A.R. lines, and "Do you have your set?". No identity sentence there
+  (Mission 13 and Settings have it); the three How It Works screens live
+  only under Settings now. It goes straight into a
   Mission: 1 with the set, 2 without. `nextMissionNumber(…, { hasSet })`
   skips the shrine until `set_status` is "arrived"; home has MY SET IS HERE.
   (This reverses the 23 Nov "land on the home screen first".)
