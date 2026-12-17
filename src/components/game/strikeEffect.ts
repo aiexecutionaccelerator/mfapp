@@ -192,7 +192,7 @@ function burst(ctx: Paint, source: HTMLElement, perfect: boolean) {
   };
 }
 
-export function startStrike(canvas: HTMLCanvasElement, source: HTMLElement, period: number, retries: number) {
+export function startStrike(canvas: HTMLCanvasElement, source: HTMLElement, period: number, retries: number, automatic = false) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -207,7 +207,7 @@ export function startStrike(canvas: HTMLCanvasElement, source: HTMLElement, peri
     canvas.height = Math.round(canvas.clientHeight*dpr);
     const unit = source.offsetWidth*dpr/300;
     ctx!.setTransform(unit,0,0,unit,canvas.width/2,canvas.height/2 - 35*unit);
-    if (aiming && motion.matches) sight(ctx!, TARGET, width, true);
+    if (!automatic && aiming && motion.matches) sight(ctx!, TARGET, width, true);
   }
   resize();
   const observer = new ResizeObserver(resize);
@@ -224,7 +224,7 @@ export function startStrike(canvas: HTMLCanvasElement, source: HTMLElement, peri
     paint(() => sight(ctx!, r, width, hit === "perfect"));
     if (!motion.matches) frame = requestAnimationFrame(aim);
   }
-  aim(started);
+  if (!automatic) aim(started);
 
   return {
     // Score the ring the player actually saw, even on a dropped frame.
@@ -232,7 +232,7 @@ export function startStrike(canvas: HTMLCanvasElement, source: HTMLElement, peri
       aiming = false;
       cancelAnimationFrame(frame);
       if (motion.matches) return "perfect" as const;
-      const draw = burst(ctx!, source, hit === "perfect");
+      const draw = burst(ctx!, source, !automatic && hit === "perfect");
       const start = performance.now();
       function animate(now: number) {
         const elapsed = now - start;

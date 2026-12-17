@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/missions", label: "Play", Icon: Layers },
+  { href: "/missions", label: "Missions", Icon: Layers },
   { href: "/collection", label: "Collection", Icon: Library },
   { href: "/progress", label: "Profile", Icon: UserRound },
 ];
@@ -13,7 +13,7 @@ const TABS = [
 export default function TabBar() {
   const path = usePathname();
   const current = path.startsWith("/log") || path === "/collection" ? "/collection"
-    : path.startsWith("/missions") || path === "/activate" ? "/missions" : "/progress";
+    : path.startsWith("/missions") ? "/missions" : "/progress";
   return (
     <nav className="print-hide fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[430px] border-t border-white/10 bg-[#090b10]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl" aria-label="Main">
       {TABS.map(({ href, label, Icon }) => (

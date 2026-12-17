@@ -158,7 +158,7 @@ export default function MissionListPage() {
         {stats.missionsCompleted > 0 && <LevelChip game={computeGame(missions)} />}
       </div>
 
-      <Button variant="secondary" className="mt-4" onClick={() => setCourse(false)}>Back to my hand</Button>
+      <Button variant="secondary" className="mt-4" onClick={() => setCourse(false)}>Back to today’s missions</Button>
       <Headline className="mt-6">YOUR 30-DAY MISSION</Headline>
       {stats.missionsCompleted > 0 && (
         <p className="eyebrow mt-3 text-gold-300">

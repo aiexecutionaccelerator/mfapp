@@ -4,8 +4,7 @@ import { Check, History } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
-import { isDemo } from "@/lib/env";
-import { CARDS, cardFor, allyFor, nextRival } from "@/content/cards";
+import { CARDS, cardFor } from "@/content/cards";
 import CardStrike from "@/components/game/CardStrike";
 import CollectibleCard from "@/components/game/CollectibleCard";
 import MissionTrack from "@/components/MissionTrack";
@@ -158,17 +157,17 @@ function MissionDetailInner({
     if (card) {
       const fullPart = CARDS.every(c => done.has(c.number));
       const unavailable = new Set([...done, ...missions.flatMap(m => m.removed_at && m.mission_number ? [m.mission_number] : [])]);
-      const rival = nextRival(card, unavailable, hasSet(profile));
       const more = CARDS.some(c => !unavailable.has(c.number) && (c.number !== 1 || hasSet(profile)));
       return (
         <main className="pt-6 text-center">
-          <CardStrike card={card} recordId={justSaved.id} ally={allyFor(card, missions)}>
-            {rival && <p className="mb-3 text-[15px] text-gold-300">{card.title} slows the ring against {rival.enemy}.</p>}
-            <Link href={rival ? `/missions/${rival.number}` : more ? "/missions" : "/collection"}
+          <CardStrike card={card} recordId={justSaved.id} collected={CARDS.filter(c => done.has(c.number)).length}>
+            <Link href="/collection"
               className="bg-gold-gradient flex min-h-14 items-center justify-center rounded-xl font-semibold text-bg-0">
-              {rival ? `Face ${rival.enemy} →` : more ? "Next opponent" : "View collection"}
+              View my collection
             </Link>
-            {!isDemo() && done.size === 1 && <ReminderPrompt />}
+            {more && <Link href="/missions" className="mt-2 inline-flex min-h-12 items-center text-gold-300">
+              Choose another mission
+            </Link>}
           </CardStrike>
           {fullPart && <div className="text-left"><PartRecap after={7} missions={missions} profile={profile}/></div>}
         </main>
@@ -427,7 +426,7 @@ function MissionDetailInner({
             EDIT
           </Button>
           {card ? (
-            <Button onClick={() => router.push("/missions")}>Back to my hand</Button>
+            <Button onClick={() => router.push("/missions")}>Choose another mission</Button>
           ) : next && next !== def.number && (
             <Button onClick={() => router.push(`/missions/${next}`)}>
               CONTINUE TO MISSION {next}
@@ -442,21 +441,7 @@ function MissionDetailInner({
 
   return (
     <main className="pt-2 pb-8">
-      {card && !mode ? (
-        <>
-          <div className="flex items-center justify-between">
-            <NavAction kind="back" href="/missions" />
-            <Eyebrow tone="gold">{TRIGGERS[def.recommendedTrigger].provedWith} · {def.time}</Eyebrow>
-          </div>
-          <div className="my-2 flex items-center gap-4">
-            <div className="w-[29%] shrink-0"><CollectibleCard card={card} small /></div>
-            <div>
-              <Headline level={2}>{card.enemy}</Headline>
-              <p className="mt-1 font-serif text-lg leading-tight text-gold-300 italic">“{card.taunt}”</p>
-            </div>
-          </div>
-        </>
-      ) : intro}
+      {(!card || mode) && intro}
       {live && mode === "edit" && (
         <p className="mt-4 text-[14px] text-ink-2">
           Editing your saved record. Its original date stays.
@@ -464,7 +449,7 @@ function MissionDetailInner({
       )}
       {form(mode ?? "new", live)}
       {card && !mode && (
-        <Disclosure className="mt-4" label="About this Mission">
+        <Disclosure className="mt-4" label="About this mission">
           <p className="text-base text-ink-1">{def.idea}</p>
           <p className="mt-2 text-base">{def.doneWhen}</p>
           {def.youtubeId && <MissionVideo youtubeId={def.youtubeId} title={def.title} missionNumber={def.number} label="Watch Antonio explain this first" />}

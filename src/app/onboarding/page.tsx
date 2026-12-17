@@ -66,7 +66,7 @@ export default function OnboardingPage() {
       await store.updateProfile({
         display_name: name.trim(),
         onboarding_completed: true,
-        ...(hasSet ? { set_status: "arrived" as const } : {}),
+        set_status: hasSet ? "arrived" : profile?.set_status === "ordered" ? "ordered" : "none",
       });
       track("profile_setup_completed");
       track("set_status_selected", { setStatus: hasSet ? "arrived" : "none", via: "onboarding" });
@@ -88,9 +88,9 @@ export default function OnboardingPage() {
           <div key={card.number}><CollectibleCard card={card} small /></div>
         ))}
       </div>
-      <Headline>Your first hand</Headline>
+      <Headline>Welcome</Headline>
       <p className="mt-2 text-[16px] leading-snug text-ink-1">
-        Pick an opponent. Beat it with a real-world move. Time your strike to turn the card into foil.
+        Choose a mission, do it in real life, and collect your card.
       </p>
       <label className="mt-5 block text-left text-sm text-ink-1">
         Your name
@@ -100,11 +100,11 @@ export default function OnboardingPage() {
       <p className="mt-5 mb-3 text-[16px]">Do you have your fragrance set?</p>
       <div className="grid gap-2">
         <Button loading={pending === true} disabled={!ready || pending !== null} onClick={() => void finish(true)}>
-          Yes, deal my cards
+          Yes, show me the missions
         </Button>
         <Button variant="secondary" loading={pending === false}
           disabled={!ready || pending !== null} onClick={() => void finish(false)}>
-          Play without a set
+          Start without a set
         </Button>
       </div>
     </main>

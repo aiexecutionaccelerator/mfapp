@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowRight, ChevronRight, Library, Zap } from "lucide-react";
+import { ChevronRight, Library } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 import Wordmark from "@/components/Wordmark";
 import { CARDS, dealHand } from "@/content/cards";
 import { TRIGGERS } from "@/content/triggers";
@@ -22,13 +21,8 @@ export default function Hand({ done, removed, drafts, owns, showCourse }: {
 }) {
   const hand = dealHand(new Set([...done, ...removed]), owns, drafts);
   const earned = CARDS.filter(c => done.has(c.number)).length;
-  const [choice, pick] = useState<number | null>(null);
   const router = useRouter();
   const { showToast } = useToast();
-  const touch = useRef<number | null>(null);
-  const initial = hand.find(c => drafts.has(c.number)) ?? hand.find(c => c.number === 6) ?? hand[0];
-  const current = hand.find(c => c.number === choice) ?? initial;
-  const active = hand.indexOf(current);
   const needsSet = !owns && !done.has(1) && !removed.has(1);
   async function setArrived() {
     try {
@@ -45,61 +39,42 @@ export default function Hand({ done, removed, drafts, owns, showCourse }: {
       <header className="flex items-center justify-between gap-2">
         <Wordmark />
         <Link href="/collection" className="flex min-h-11 items-center gap-1 text-sm text-gold-300">
-          {earned} of {CARDS.length} earned <ChevronRight size={15} />
+          {earned} of {CARDS.length} cards <ChevronRight size={15} />
         </Link>
       </header>
-      {!current ? (
-        <section className="my-16 text-center">
-          <Library size={38} className="mx-auto mb-4 text-gold-300" />
-          <h1 className="font-display text-5xl">Hand complete</h1>
-          <p className="my-5 text-ink-1">Your collection holds your cards and entries.{needsSet && " You can play the setup card when your set arrives."}</p>
-          <Link href="/collection" className={styles.primary}>View collection</Link>
-        </section>
-      ) : (
+      {hand.length ? (
         <>
-          <h1 className={styles.heading}>{hand.length > 1 ? "Pick your opponent" : "Last opponent"}</h1>
-          <p key={current.number} className={styles.taunt}>“{current.taunt}”</p>
-          <div className={styles.fan}
-            onTouchStart={e => { touch.current = e.touches[0].clientX; }}
-            onTouchCancel={() => { touch.current = null; }}
-            onTouchEnd={e => {
-              if (touch.current === null) return;
-              const delta = touch.current - e.changedTouches[0].clientX;
-              if (Math.abs(delta) > 38) pick(hand[(active + Math.sign(delta) + hand.length) % hand.length].number);
-              touch.current = null;
-            }}>
-            {hand.map((c, i) => {
-              let side = i - active;
-              if (hand.length === 3 && Math.abs(side) === 2) side = -Math.sign(side);
-              return (
-                <button key={c.number} data-side={side}
-                  aria-label={`${i === active ? "Play card:" : "Choose"} ${c.enemy}. ${c.challenge}`}
-                  onClick={() => i === active ? router.push(`/missions/${c.number}`) : pick(c.number)}>
-                  <CollectibleCard card={c}/>
-                </button>
-              );
-            })}
-          </div>
-          {hand.length > 1 && <div className={styles.choices} role="group" aria-label="Choose a Mission">
+          <h1 className={styles.heading}>Choose a mission</h1>
+          <p className={styles.hint}>Complete one to earn its card.</p>
+          <div className={styles.choices}>
             {hand.map(c => (
-              <button key={c.number} onClick={() => pick(c.number)} aria-pressed={current === c}>
-                <span>{TRIGGERS[c.mission.recommendedTrigger].provedWith}</span>
-                <span>{c.enemy}</span>
-              </button>
+              <Link key={c.number} className={styles.choice} data-tone={c.tier}
+                href={`/missions/${c.number}`}>
+                <span aria-hidden className={styles.art}><CollectibleCard card={c} small /></span>
+                <span className={styles.copy}>
+                  <span className={styles.suit}>
+                    {drafts.has(c.number) ? "Continue" : TRIGGERS[c.mission.recommendedTrigger].provedWith}
+                  </span>
+                  <strong>{c.task.label}</strong>
+                  <span className={styles.detail}>{c.task.instruction}</span>
+                </span>
+                <ChevronRight className="text-gold-300" size={20} aria-hidden />
+              </Link>
             ))}
-          </div>}
-          <div aria-live="polite" className="mt-4">
-            <Link href={`/missions/${current.number}`} className={styles.primary}>
-              {drafts.has(current.number) ? "Resume mission" : `Take on ${current.enemy}`} <ArrowRight size={19}/>
-            </Link>
           </div>
         </>
+      ) : (
+        <section className="my-16 text-center">
+          <Library size={38} className="mx-auto mb-4 text-gold-300" />
+          <h1 className="font-display text-5xl">Missions complete</h1>
+          <p className="my-5 text-ink-1">Your cards are saved.{needsSet && " One more mission is available when your set arrives."}</p>
+          <Link href="/collection" className="bg-gold-gradient grid min-h-14 place-items-center rounded-xl font-semibold text-bg-0">View my cards</Link>
+        </section>
       )}
       <div className={styles.more}>
-        <button onClick={showCourse}><Library size={16} />All Missions</button>
-        <Link href="/activate"><Zap size={16}/>Activate</Link>
+        <button onClick={showCourse}>See all 30 missions</button>
+        {needsSet && <button onClick={setArrived}>My set has arrived</button>}
       </div>
-      {needsSet && <button onClick={setArrived} className="mx-auto flex min-h-11 items-center gap-1 text-sm text-ink-1">My set is here <ChevronRight size={15}/></button>}
     </main>
   );
 }

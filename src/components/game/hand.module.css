@@ -1,63 +1,51 @@
-.play { text-align:center; min-width:0; }
+.play { min-width:0; padding-top:6px; }
 .heading {
-  font: 400 clamp(31px,min(10vw,5.8dvh),49px)/1.1 var(--font-display),sans-serif;
-  text-transform:uppercase; letter-spacing:.03em;
-  margin:clamp(5px,1.3dvh,22px) 0 5px;
+  font: 400 clamp(35px,5.8dvh,48px)/1.06 var(--font-display),sans-serif;
+  text-transform:uppercase; letter-spacing:.025em; margin-top:clamp(8px,2dvh,22px);
 }
-.taunt {
-  font: italic clamp(14px, 4.3vw, 17px)/1.3 Georgia, serif;
-  color: #f1dbac;
-  animation: speak .35s ease-out;
-  text-wrap:balance;
-}
-@keyframes speak {from {opacity:0; transform:translateY(5px)}}
-.fan {
-  --size: min(63%, 31dvh);
-  position: relative;
-  margin: 0 -20px;
+.hint {margin-top:6px;color:var(--ink-1);font-size:16px}
+.choices {
   display:grid;
-  place-items:center;
-  padding: 21px 0 28px;
-  touch-action:pan-y;
-  overflow:clip;
-  background: radial-gradient(ellipse 62% 53% at center, #87632e50, transparent);
+  margin-top:clamp(15px,3dvh,28px);
+  gap:clamp(12px,2dvh,20px);
 }
-.fan button {
-  width:var(--size); grid-area:1/1; z-index:2;
-  cursor:pointer;
-  transition: transform 370ms cubic-bezier(.22,.8,.24,1), filter 320ms;
+.choice {
+  --tone: 108 133 158;
+  display:grid;
+  grid-template-columns:clamp(78px,min(25vw,12.3dvh),106px) 1fr 18px;
+  align-items:center;
+  column-gap:clamp(10px,3.8vw,17px);
+  border:1px solid rgb(var(--tone) / .44);
+  background:radial-gradient(ellipse at 2% 18%,rgb(var(--tone) / .33),transparent 74%),
+    linear-gradient(112deg,#181b23,#10131a);
+  border-radius:18px;
+  padding:10px 12px;
+  box-shadow:inset 0 1px #ffffff0c,0 8px 24px #0004;
+  transition: transform 150ms, border-color 150ms;
 }
-.fan button:not([data-side="0"]) { z-index:1; filter:brightness(.7) saturate(.85); }
-.fan button[data-side="-1"] { transform: translate(-49%,6%) rotate(-13deg) scale(.82); }
-.fan button[data-side="1"] { transform: translate(49%,6%) rotate(13deg) scale(.82); }
-.fan button[data-side="0"]:active { transform: scale(.98); }
-.choices { display:flex; align-items:stretch; gap:4px; }
-.choices button {
-  cursor:pointer; flex:1; display:grid; gap:3px;
-  padding: 7px 2px 9px; font-size:12px; color:#c0baaf;
-  border-bottom: 2px solid #ffffff21;
-}
-.choices button span:first-child { font-size:clamp(13px,3.8vw,15px); font-weight:600; }
-.choices button[aria-pressed=true] {
-  border-color:#deb860; color:var(--gold-300);
-  background:linear-gradient(transparent,#bb95451a);
-}
-.primary {
-  display:flex; align-items:center; justify-content:center; gap:10px;
-  min-height:54px; border-radius:12px; background:linear-gradient(115deg,#b98a3c,#f4da92 48%,#ce9e4c);
-  color:#17120c; font-weight:700; font-size:15px; letter-spacing:.04em;
-  border:1px solid #feeac071; box-shadow: 0 4px 20px #d99a291c;
-}
-.more { margin: 9px auto 0; display:flex; justify-content:space-around; }
-.more button,.more a { cursor:pointer; display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink-1);font-size:14px;min-height:44px; }
+.choice[data-tone=magic] {--tone:48 172 122}
+.choice[data-tone=rare] {--tone:73 118 225}
+.choice[data-tone=unique] {--tone:202 122 49}
+.choice:is(:hover,:focus-visible) {border-color:var(--gold-300)}
+.choice:active {transform:scale(.97)}
+.art {transform:rotate(-4deg); transition:transform .23s ease-out}
+.choice:is(:hover,:focus-visible) .art {transform:translateY(-4px) rotate(0deg) scale(1.04)}
+.copy {display:grid;gap:6px;text-align:left}
+.suit {text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#edd19a;font-weight:600}
+.copy strong {font-size:clamp(17px,5.1vw,21px);font-weight:650;letter-spacing:-.03em;line-height:1.14;text-wrap:balance}
+.detail {font-size:clamp(13px,3.6vw,15px);line-height:1.38;color:#d4d1ca}
+.more {display:flex;justify-content:space-evenly;gap:10px;margin-top:12px}
+.more button {font-size:14px;cursor:pointer;color:var(--gold-300);min-height:44px}
 @media (prefers-reduced-motion:no-preference){
-  .fan button > span {animation:deal .52s cubic-bezier(.18,.76,.29,1.14) both}
-  .fan button:nth-child(2) > span {animation-delay:.06s}
-  .fan button:nth-child(3) > span {animation-delay:.12s}
+  .choice {animation:deal .38s cubic-bezier(.18,.76,.29,1.04) backwards}
+  .choice:nth-child(2) {animation-delay:.07s}
+  .choice:nth-child(3) {animation-delay:.14s}
 }
-@keyframes deal {
-  from {opacity:0; transform:perspective(800px) translate(15%,55%) rotateX(48deg) rotate(14deg) scale(.69)}
-  to {opacity:1; transform:none}
+@keyframes deal {from {opacity:0;transform:translateY(25px) rotate(-2deg)}}
+@media (max-width:355px), (max-height:720px) {
+  .choice {grid-template-columns:68px 1fr 16px;column-gap:10px;padding:9px}
+  .copy {gap:4px}
+  .detail {font-size:13px}
+  .hint {font-size:14px}
+  .more button {font-size:13px}
 }
-@media (max-height:720px) { .fan {padding:12px 0 19px;--size:min(58%, 28dvh)} }
-@media (prefers-reduced-motion:reduce){.fan button { transition:none; }}

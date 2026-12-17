@@ -8,6 +8,7 @@
 }
 .top { min-height: 104px; }
 .top :is(h1,h2) {
+  text-wrap:balance;
   margin: 3px auto 5px;
   font: 400 clamp(34px, 5.8dvh, 50px)/1.05 var(--font-display),sans-serif;
   text-transform:uppercase;
@@ -22,16 +23,14 @@
   aspect-ratio:5/7;
   perspective:900px;
   touch-action:manipulation;
-  cursor:crosshair;
 }
-.stage:disabled {cursor:default}
 .shell,.winner,.rays,.effects {position:absolute; pointer-events:none; inset:0; display:block}
 .rays {
   inset:-15% -24%;
   background:radial-gradient(ellipse,#ffd673aa 5%,#b0732840 53%,transparent 71%);
   mask-image: radial-gradient(ellipse,#000 45%,transparent 71%);
 }
-.arena[data-phase="aim"] .winner {opacity:0}
+.arena[data-phase="ready"] .winner, .arena[data-phase="aim"] .winner {opacity:0}
 .arena[data-phase="aim"] .rays {animation:breathe 2.3s ease-in-out infinite alternate}
 .effects {
   width:min(274%, calc(100vw - 20px));

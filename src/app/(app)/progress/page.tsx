@@ -69,6 +69,9 @@ export default function ProgressPage() {
       {isDemo() && <DemoBanner />}
       {profile?.display_name && <p className="mt-2 break-words text-ink-1">{profile.display_name}</p>}
 
+      {!complete && <Link href="/activate" className="mt-4 inline-flex min-h-11 items-center text-[15px] text-gold-300">
+        Log an action outside the missions →
+      </Link>}
       <LevelCard game={game} />
 
       {complete && (
@@ -79,7 +82,7 @@ export default function ProgressPage() {
           </p>
           <div className="mt-5">
             <Button onClick={() => router.push("/activate")}>
-              ACTIVATE
+              Log another action
             </Button>
           </div>
         </GlassCard>

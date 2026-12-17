@@ -173,6 +173,11 @@ export default function MissionForm({
     if (submitting.current) return;
     setError(null);
     const values = input(actionConfirmed);
+    // An explicit "I did it" records the activity itself. Only save a
+    // personal note when the player supplied one. Never prefill a draft.
+    if (mode === "new" && isAction && actionConfirmed && !values.text.trim()) {
+      values.text = cardFor(def.number)?.task.log ?? "";
+    }
     const problem = validateRecord(values, missions, {
       previousReviewDate: editing ? record.review_date : null,
       skipPrerequisites: editing,
@@ -308,9 +313,10 @@ export default function MissionForm({
     });
   }
 
-  if (mode === "new" && cardFor(def.number)) {
+  const card = cardFor(def.number);
+  if (mode === "new" && card) {
     return (
-      <CardMoves def={def} text={text} setText={touch(setText)} owns={hasSet(profile)}
+      <CardMoves card={card} text={text} setText={touch(setText)} owns={hasSet(profile)}
         trigger={trigger} setTrigger={touch(setTrigger)} pending={pending === "save"}
         onConfirm={() => void save(true)} draftState={draftState}
         feedback={<p tabIndex={-1} ref={errorRef} role="alert" className="text-sm text-[var(--danger)]">{error}</p>}>
